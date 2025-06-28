@@ -32,7 +32,7 @@ namespace AceBookApp.Controllers
             //return all the user posts present in database
             List<Post> posts = await (from post in _context.Posts
                                      orderby post.Date descending
-                                     select post).ToListAsync();
+                                     select post).Take(20).ToListAsync();
 
             List<string> names = new List<string>();
             List<string> emails = new List<string>();
