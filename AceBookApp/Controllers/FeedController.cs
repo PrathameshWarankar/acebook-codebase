@@ -2,6 +2,7 @@
 using AceBookApp.Models;
 using Azure.Identity;
 using Azure.Storage.Blobs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -99,6 +100,9 @@ namespace AceBookApp.Controllers
             Post post = new Post();
             Result result = await ImgPath(imgfile);
 
+            result.actionItem = "FeedData";
+            result.controllerItem = "Feed";
+
             if (result.isError == true)
                 return RedirectToAction("Result", "Feed", result);
             else
@@ -119,10 +123,12 @@ namespace AceBookApp.Controllers
             }
         }
 
+        [AllowAnonymous]
         public IActionResult Result(Result result)
         {
             TempData["AlertMessage"] = result.message;
-            TempData["RedirectUrl"] = Url.Action("FeedData", "Feed");
+            TempData["RedirectUrl"] = Url.Action(result.actionItem, result.controllerItem);
+
             return View(result);
         }
 

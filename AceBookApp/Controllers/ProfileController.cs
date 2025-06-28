@@ -403,9 +403,12 @@ namespace AceBookApp.Controllers
                                 select acc).FirstOrDefaultAsync();
 
             Result result = await ImgPath(profileImg);
+            result.actionItem = "FeedData";
+            result.controllerItem = "Feed";
 
             if (result.isError == true)
                 return RedirectToAction("Result", "Feed", result);
+
             else
                 account.ProfileImagePath = result.message;
 
@@ -422,9 +425,12 @@ namespace AceBookApp.Controllers
                                 select acc).FirstOrDefaultAsync();
 
             Result result = await ImgPath(coverImg);
+            result.actionItem = "FeedData";
+            result.controllerItem = "Feed";
 
             if (result.isError == true)
                 return RedirectToAction("Result", "Feed", result);
+
             else
                 account.CoverImagePath = result.message;
 

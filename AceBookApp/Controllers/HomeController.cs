@@ -84,9 +84,19 @@ namespace AceBookApp.Controllers
                 var passwordHasher = new PasswordHasher<IdentityUser>();
                 acc.Password = passwordHasher.HashPassword(null, acc.Password);
 
-                _context.Accounts.Add(acc);
+                try
+                {
+                    _context.Accounts.Add(acc);
+                    await _context.SaveChangesAsync();
+                }
+                catch (Exception ex) 
+                {
+                    if(ex.InnerException.Message.Contains("Cannot insert duplicate key"))
+                    {
+                        return RedirectToAction("Result", "Feed", new Result { isError = true, message = "An account with this email already exists. Please try a different email.", actionItem = "CreateAccount", controllerItem = "Home" } );
+                    }
+                }
 
-                await _context.SaveChangesAsync();
                 return RedirectToAction("Success", "Home");
             }
             else
