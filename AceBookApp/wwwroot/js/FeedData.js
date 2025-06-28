@@ -368,4 +368,8 @@ $(document).ready(function () {
         var friendsTextA = document.getElementsByClassName("friendsTextA")[0];
         if (friendsTextA) friendsTextA.click();
     });
+
+    $('#mostRecent').click(function () {
+        $(window).scrollTop(0);
+    });
 });
