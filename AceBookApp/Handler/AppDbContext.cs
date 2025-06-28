@@ -23,7 +23,10 @@ namespace AceBookApp.Handler
                 AccessToken = _tokenProvider.GetToken()
             };
 
-            optionsBuilder.UseSqlServer(connection);
+            optionsBuilder.UseSqlServer(connection, sqlOptions =>
+            {
+                sqlOptions.EnableRetryOnFailure();
+            });
         }
 
         public DbSet<Account> Accounts { get; set; }

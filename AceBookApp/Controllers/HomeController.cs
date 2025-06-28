@@ -173,7 +173,20 @@ namespace AceBookApp.Controllers
                 return cachedValue;
             }
 
-            var credential = new AzureCliCredential();
+            var options = new DefaultAzureCredentialOptions
+            {
+                ExcludeVisualStudioCredential = false,
+                ExcludeAzureCliCredential = false,
+                ExcludeManagedIdentityCredential = false,
+                Diagnostics =
+                        {
+                            IsLoggingContentEnabled = true,
+                            IsLoggingEnabled = true,
+                            LoggedHeaderNames = { "x-ms-request-id" }
+                        }
+            };
+
+            var credential = new DefaultAzureCredential(options);
             var blobServiceClient = new BlobServiceClient(new Uri(blobEndpoint), credential);
 
             // Get the container and blob client
