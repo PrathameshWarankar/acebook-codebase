@@ -91,30 +91,19 @@ function DisplayLikesHide(myData) {
 // Fetch and display comment counts for all posts
 function GetCommentsCount() {
     $.ajax({
-        url: 'https://' + location.host + '/Feed/AllPostIds',
+        url: 'https://' + location.host + '/Feed/AllPosts',
         method: 'POST',
         data: "",
         success: function (data) {
             for (var i = 0; i < data.length; i++) {
-                let postId = data[i];
-                let value = { "id": postId };
-                $.ajax({
-                    url: 'https://' + location.host + '/Feed/GetCommentsBy',
-                    method: 'POST',
-                    data: value,
-                    success: function (comments) {
-                        var postElem = document.getElementById(postId);
-                        if (postElem) {
-                            var countElem = postElem.getElementsByClassName("commentCountDiv")[0]?.getElementsByClassName("commentCount")[0];
-                            if (countElem) {
-                                countElem.innerHTML = comments.length === 1 ? "1 comment" : comments.length + " comments";
-                            }
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                        showError(error);
+                let postId = data[i].postId;
+                var postElem = document.getElementById(postId);
+                if (postElem) {
+                    var countElem = postElem.getElementsByClassName("commentCountDiv")[0]?.getElementsByClassName("commentCount")[0];
+                    if (countElem) {
+                        countElem.innerHTML = data[i].comments === 1 ? "1 comment" : data[i].comments + " comments";
                     }
-                });
+                }
             }
         },
         error: function (xhr, status, error) {
@@ -236,34 +225,34 @@ $(document).ready(function () {
     }
 
     // Populate likes section
-    $.ajax({
-        url: 'https://' + location.host + '/Profile/GetPostsLikedByMe',
-        method: 'POST',
-        data: {},
-        success: function (data) {
-            for (var i = 0; i < data.length; i++) {
-                var op = data[i];
-                var likedByMe = document.getElementById(op);
-                if (!likedByMe) continue;
-                var likeBtnImg = likedByMe.getElementsByClassName("likeBtnImg")[0];
-                var likeCountElem = likedByMe.getElementsByClassName("likeCount")[0];
-                if (likeBtnImg) likeBtnImg.src = "https://" + location.host + "/images/likedbutton.png";
-                if (likeCountElem) {
-                    var count = likeCountElem.textContent.split(" ")[0];
-                    if (count == "1") {
-                        likeCountElem.textContent = "You";
-                    } else if (count == "2") {
-                        likeCountElem.textContent = "You and 1 other";
-                    } else {
-                        likeCountElem.textContent = "You and " + (parseInt(count) - 1) + " others";
-                    }
-                }
-            }
-        },
-        error: function (xhr, status, error) {
-            showError(error);
-        }
-    });
+    //$.ajax({
+    //    url: 'https://' + location.host + '/Profile/GetPostsLikedByMe',
+    //    method: 'POST',
+    //    data: {},
+    //    success: function (data) {
+    //        for (var i = 0; i < data.length; i++) {
+    //            var op = data[i];
+    //            var likedByMe = document.getElementById(op);
+    //            if (!likedByMe) continue;
+    //            var likeBtnImg = likedByMe.getElementsByClassName("likeBtnImg")[0];
+    //            var likeCountElem = likedByMe.getElementsByClassName("likeCount")[0];
+    //            if (likeBtnImg) likeBtnImg.src = "https://" + location.host + "/images/likedbutton.png";
+    //            if (likeCountElem) {
+    //                var count = likeCountElem.textContent.split(" ")[0];
+    //                if (count == "1") {
+    //                    likeCountElem.textContent = "You";
+    //                } else if (count == "2") {
+    //                    likeCountElem.textContent = "You and 1 other";
+    //                } else {
+    //                    likeCountElem.textContent = "You and " + (parseInt(count) - 1) + " others";
+    //                }
+    //            }
+    //        }
+    //    },
+    //    error: function (xhr, status, error) {
+    //        showError(error);
+    //    }
+    //});
 
     // Like button click handler
     $(document).on("click", ".likeDiv", function () {
