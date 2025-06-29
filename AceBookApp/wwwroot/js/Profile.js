@@ -11,7 +11,7 @@ $.ajaxSetup({
 const baseUrl = `https://${location.host}`;
 
 function getProfileUserIdFromUrl() {
-    return $(location).attr('href').split('/')[5]
+    return $(location).attr('href').split('/')[5].split('#')[0]
 }
 
 function showError(error) {
@@ -424,7 +424,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "userId": $(location).attr('href').split('/')[5]
+                "userId": $(location).attr('href').split('/')[5].split('#')[0]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -476,7 +476,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "userId": $(location).attr('href').split('/')[5]
+                "userId": $(location).attr('href').split('/')[5].split('#')[0]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -526,7 +526,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "userId": $(location).attr('href').split('/')[5]
+                "userId": $(location).attr('href').split('/')[5].split('#')[0]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -576,7 +576,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "userId": $(location).attr('href').split('/')[5]
+                "userId": $(location).attr('href').split('/')[5].split('#')[0]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -626,7 +626,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "userId": $(location).attr('href').split('/')[5]
+                "userId": $(location).attr('href').split('/')[5].split('#')[0]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -1077,12 +1077,20 @@ $(document).ready(function () {
     }, 5);
 
     setTimeout(function () {
-        let urlParts = $(location).attr('href').split('/')[5]
+        let urlParts = $(location).attr('href').split('/')[5].split("#")
         if (urlParts.length == 2) {
-            document.getElementById(urlParts[1]).scrollIntoView(true);
+            document.getElementById(urlParts[1])?.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
         }
         if (urlParts.length == 3) {
-            document.getElementById(urlParts[1]).getElementsByClassName("myCommentDiv")[0].click();
+            const commentDiv = document.getElementById(urlParts[1]).getElementsByClassName("myCommentDiv")[0];
+            commentDiv.scrollIntoView({ behavior: "smooth", block: "center" });
+
+            setTimeout(() => {
+                commentDiv.click();
+            }, 50);
         }
     }, 250);
 

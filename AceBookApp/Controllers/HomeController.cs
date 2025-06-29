@@ -133,20 +133,16 @@ namespace AceBookApp.Controllers
 
                 if (result == PasswordVerificationResult.Success)
                 {
-                    var account = await (from acc in _context.Accounts
-                                         where acc.Email == email
-                                         select acc).FirstOrDefaultAsync();
-
-                    account.Status = "Online";
+                    loggedAccount.Status = "Online";
 
                     await _context.SaveChangesAsync();
 
                     var claims = new List<Claim> {
                                     new Claim(ClaimTypes.Name, email),
-                                    new Claim(ClaimTypes.NameIdentifier, account.UserId),
+                                    new Claim(ClaimTypes.NameIdentifier, loggedAccount.UserId),
                                 };
 
-                    loggedUser.UserId = account.UserId;
+                    loggedUser.UserId = loggedAccount.UserId;
 
                     var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
