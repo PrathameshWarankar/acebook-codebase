@@ -11,7 +11,7 @@ $.ajaxSetup({
 const baseUrl = `https://${location.host}`;
 
 function getProfileUserIdFromUrl() {
-    return $(location).attr('href').substr(35 + location.host.length).split('#')[0];
+    return $(location).attr('href').split('/')[5]
 }
 
 function showError(error) {
@@ -60,7 +60,7 @@ function GetCommentList(postId) {
         success: function (data) {
             let result = '';
             for (let i = 0; i < data.length; i++) {
-                result += '<div class="commentDetails"><div class="commentImgDiv"><img class="commentImg" src="' + data[i].commentedByImagepath + '"/></div><div class="commentData"><div><a class="commentName" href="/Profile/ProfileData?userId=' + data[i].commentedBy + '">' + data[i].commentedByName + '</a></br><span class="commentText">' + data[i].commentedText + '</span ></div></div></div>';
+                result += '<div class="commentDetails"><div class="commentImgDiv"><img class="commentImg" src="' + data[i].commentedByImagepath + '"/></div><div class="commentData"><div><a class="commentName" href="/Profile/ProfileData/' + data[i].commentedBy + '">' + data[i].commentedByName + '</a></br><span class="commentText">' + data[i].commentedText + '</span ></div></div></div>';
             }
             document.getElementById(postId).getElementsByClassName("myCommentsList")[0].innerHTML = result;
         },
@@ -424,7 +424,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "userId": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
+                "userId": $(location).attr('href').split('/')[5]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -476,7 +476,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "userId": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
+                "userId": $(location).attr('href').split('/')[5]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -526,7 +526,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "userId": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
+                "userId": $(location).attr('href').split('/')[5]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -576,7 +576,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "userId": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
+                "userId": $(location).attr('href').split('/')[5]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -626,7 +626,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "userId": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
+                "userId": $(location).attr('href').split('/')[5]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -832,9 +832,9 @@ $(document).ready(function () {
                         async: false,
                         success: function (data1) {
                             if (selector === ".aboutSectionRightFriendsListDiv") {
-                                result += '<div class="frndAcc" id="' + data1.userId + '" onclick="window.location.href=\'/Profile/ProfileData?userId=' + userId + '\'"><div class="frndAccImgDiv"><img class="frndAccImg" src="' + data1.profileImagePath + '"/></div><div class="frndAccNameDiv"><span class="frndAccName">' + data1.firstName + ' ' + data1.surname + '</span></div></div>';
+                                result += '<div class="frndAcc" id="' + data1.userId + '" onclick="window.location.href=\'/Profile/ProfileData/' + userId + '\'"><div class="frndAccImgDiv"><img class="frndAccImg" src="' + data1.profileImagePath + '"/></div><div class="frndAccNameDiv"><span class="frndAccName">' + data1.firstName + ' ' + data1.surname + '</span></div></div>';
                             } else {
-                                result += '<div class="frndAccPost" id="' + data1.userId + '" onclick="window.location.href=\'/Profile/ProfileData?userId=' + userId + '\'"><div class="frndAccPostImgDiv"><img class="frndAccPostImg" src="' + data1.profileImagePath + '"/></div><div class="frndAccPostNameDiv"><span class="frndAccPostName">' + data1.firstName + ' ' + data1.surname + '</span></div></div>';
+                                result += '<div class="frndAccPost" id="' + data1.userId + '" onclick="window.location.href=\'/Profile/ProfileData/=' + userId + '\'"><div class="frndAccPostImgDiv"><img class="frndAccPostImg" src="' + data1.profileImagePath + '"/></div><div class="frndAccPostNameDiv"><span class="frndAccPostName">' + data1.firstName + ' ' + data1.surname + '</span></div></div>';
                             }
                         },
                         error: function (xhr, status, error) {
@@ -853,7 +853,7 @@ $(document).ready(function () {
     populateFriendsList(".postOptionLeftFriendsListDiv", 6);
 
     $(".aboutSectionRightFriendsHeaderFrndReqDiv").click(function () {
-        window.location.href = `/Profile/Friends?userId=${profileUserId}`;
+        window.location.href = `/Profile/Friends/${profileUserId}`;
     });
 
     // Populate posts for about and photos tab
@@ -1077,7 +1077,7 @@ $(document).ready(function () {
     }, 5);
 
     setTimeout(function () {
-        let urlParts = $(location).attr('href').substr(35 + location.host.length).split('#');
+        let urlParts = $(location).attr('href').split('/')[5]
         if (urlParts.length == 2) {
             document.getElementById(urlParts[1]).scrollIntoView(true);
         }
@@ -1085,4 +1085,27 @@ $(document).ready(function () {
             document.getElementById(urlParts[1]).getElementsByClassName("myCommentDiv")[0].click();
         }
     }, 250);
+
+    if (window.frameElement && window.frameElement.id === "profileLoader") {
+        var searchBar = document.getElementById("searchBarDiv");
+        var myProfileHeaderDiv = document.getElementsByClassName("myProfileHeaderDiv")[0];
+        var myProfileHeaderContent = document.getElementsByClassName("myProfileHeaderContent")[0];
+        var postOptionDiv = document.getElementsByClassName("postOptionDiv")[0];
+
+        if (searchBar) {
+            searchBar.style.display = "none";
+        }
+
+        if (myProfileHeaderDiv) {
+            myProfileHeaderDiv.style.top = "-55px";
+        }
+
+        if (myProfileHeaderContent) {
+            myProfileHeaderContent.style.margin = "0";
+        }
+
+        if (postOptionDiv) {
+            postOptionDiv.style.paddingLeft = "0";
+        }
+    }
 });

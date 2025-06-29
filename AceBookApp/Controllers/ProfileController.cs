@@ -146,6 +146,7 @@ namespace AceBookApp.Controllers
         }
 
         //returns view of profile
+        [Route("Profile/ProfileData/{userId}")]
         public IActionResult ProfileData(string userId)
         {
             return View();
@@ -333,6 +334,7 @@ namespace AceBookApp.Controllers
         }
 
         //returns friends page view
+        [Route("Profile/Friends/{userId}")]
         public IActionResult Friends(string userId)
         {
             return View();

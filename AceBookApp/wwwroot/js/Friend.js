@@ -7,7 +7,7 @@ function showError(error) {
 function ConfirmBtn(userId) {
     var value = {
         "fromRequest": userId,
-        "toRequest": $(location).attr('href').split("userId=")[1]
+        "toRequest": $(location).attr('href').split('/')[5]
     }
     $.ajax({
         url: 'https://' + location.host + '/Profile/AddFriend',
@@ -41,7 +41,7 @@ function DeleteBtn(userId) {
     var len = userId.length
     var value = {
         "fromRequest": userId.substr(0, len - 4),
-        "toRequest": $(location).attr('href').split("userId=")[1]
+        "toRequest": $(location).attr('href').split('/')[5]
     }
     $.ajax({
         url: 'https://' + location.host + '/Profile/DeleteReq',
@@ -62,7 +62,7 @@ function DeleteBtn(userId) {
 
 //display friend's profile when clicked on account name
 function FrndProfileDisplay(userId) {
-    var modUserId = '/Profile/ProfileData?userId=' + userId
+    var modUserId = '/Profile/ProfileData/' + userId
     document.getElementById("profileLoader").setAttribute('data', modUserId);
     $('.FriendProfileDiv').show();
 
@@ -97,7 +97,7 @@ function ajaxPromise(options) {
 // Loads friend requests and renders them
 function loadFriendRequests() {
     var value = {
-        "userId": $(location).attr('href').split("userId=")[1]
+        "userId": $(location).attr('href').split('/')[5]
     };
     ajaxPromise({
         url: 'https://' + location.host + '/Profile/GetFriendReq',
@@ -139,7 +139,7 @@ function loadFriendRequests() {
 // Loads all friends and renders them
 function loadAllFriends() {
     var value = {
-        "userId": $(location).attr('href').split("userId=")[1]
+        "userId": $(location).attr('href').split('/')[5]
     };
     ajaxPromise({
         url: 'https://' + location.host + '/Profile/GetFriendList',

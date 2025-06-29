@@ -14,11 +14,11 @@ function Search(data) {
                 if (data[i] && data[i].profileImagePath) {
                     result += '<div class="searchResultNew"><div class="searchImgDiv"><img class="searchImg" src="' +
                         data[i].profileImagePath +
-                        '"/></div><div class="searchText"><a class="searchTextA" href="/Profile/ProfileData?userId=' +
+                        '"/></div><div class="searchText"><a class="searchTextA" href="/Profile/ProfileData/' +
                         data[i].userId + '">' + data[i].firstName + " " + data[i].surname + '</a></div></div>';
                 } else if (data[i]) {
                     // fallback/default image
-                    result += '<div class="searchResultNew"><div class="searchImgDiv"><img class="searchImg" src="/images/default-profile.png"/></div><div class="searchText"><a class="searchTextA" href="/Profile/ProfileData?userId=' +
+                    result += '<div class="searchResultNew"><div class="searchImgDiv"><img class="searchImg" src="/images/default-profile.png"/></div><div class="searchText"><a class="searchTextA" href="/Profile/ProfileData/' +
                         data[i].userId + '">' + data[i].firstName + " " + data[i].surname + '</a></div></div>';
                 }
             }
@@ -110,11 +110,11 @@ $(document).ready(function () {
                                 var imgSrc = (profile && profile.profileImagePath) ? profile.profileImagePath : "/images/default-profile.png";
                                 var name = (profile && profile.firstName && profile.surname) ? profile.firstName + ' ' + profile.surname : "Unknown";
                                 if (notiData.notiType == "Like") {
-                                    notiDiv.innerHTML = '<a href="' + 'https://' + location.host + '/Profile/ProfileData?userId=' + notiData.notifiedTo + '#' + notiData.postId + '"><img class="notifiedByImg" src="' + imgSrc + '"/><div class="notifiedByName"><text><b>' + name + '</b> liked your photo</text></div><div class="notiMarker"></div></a>';
+                                    notiDiv.innerHTML = '<a href="' + 'https://' + location.host + '/Profile/ProfileData/' + notiData.notifiedTo + '#' + notiData.postId + '"><img class="notifiedByImg" src="' + imgSrc + '"/><div class="notifiedByName"><text><b>' + name + '</b> liked your photo</text></div><div class="notiMarker"></div></a>';
                                 } else if (notiData.notiType == "Comment") {
-                                    notiDiv.innerHTML = '<a href="' + 'https://' + location.host + '/Profile/ProfileData?userId=' + notiData.notifiedTo + '#' + notiData.postId + '#comment"><img class="notifiedByImg" src="' + imgSrc + '"/><div class="notifiedByName"><text><b>' + name + '</b> commented on your photo</text></div><div class="notiMarker"></div></a>';
+                                    notiDiv.innerHTML = '<a href="' + 'https://' + location.host + '/Profile/ProfileData/' + notiData.notifiedTo + '#' + notiData.postId + '#comment"><img class="notifiedByImg" src="' + imgSrc + '"/><div class="notifiedByName"><text><b>' + name + '</b> commented on your photo</text></div><div class="notiMarker"></div></a>';
                                 } else if (notiData.notiType == "Add Friend") {
-                                    notiDiv.innerHTML = '<a href="' + 'https://' + location.host + '/Profile/Friends?userId=' + notiData.notifiedTo + '"><img class="notifiedByImg" src="' + imgSrc + '"/><div class="notifiedByName"><text><b>' + name + '</b> sent you friend request</text></div><div class="notiMarker"></div></a>';
+                                    notiDiv.innerHTML = '<a href="' + 'https://' + location.host + '/Profile/Friends/' + notiData.notifiedTo + '"><img class="notifiedByImg" src="' + imgSrc + '"/><div class="notifiedByName"><text><b>' + name + '</b> sent you friend request</text></div><div class="notiMarker"></div></a>';
                                 }
                                 // Set marker visibility and sizing
                                 var notifiedByNameElem = notiDiv.getElementsByClassName("notifiedByName")[0];
@@ -167,7 +167,7 @@ $(document).ready(function () {
             data: {},
             success: function (data) {
                 if (data && data.userId)
-                    window.location.href = "https://" + window.location.host + "/Profile/ProfileData?userId=" + data.userId;
+                    window.location.href = "https://" + window.location.host + "/Profile/ProfileData/" + data.userId;
             },
             error: function (xhr, status, error) {
                 alert("An error occurred: " + error);

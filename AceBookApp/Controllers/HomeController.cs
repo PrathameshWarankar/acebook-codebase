@@ -123,7 +123,9 @@ namespace AceBookApp.Controllers
         [HttpPost]
         public async Task<IActionResult> Login(string email, string password)
         {
-            var loggedAccount = _context.Accounts.Find(email);
+            var loggedAccount = await _context.Accounts
+                                    .FirstOrDefaultAsync(a => a.Email == email);
+
             if (loggedAccount != null)
             {
                 var passwordHasher = new PasswordHasher<IdentityUser>();

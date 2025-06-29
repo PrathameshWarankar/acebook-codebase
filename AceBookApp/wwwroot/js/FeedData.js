@@ -323,9 +323,9 @@ $(document).ready(function () {
                         data: value,
                         success: function (data1) {
                             if (data1.status == "Online") {
-                                result += '<div class="contactDiv"><div class="contactImg"><img class="contactImg" src="' + data1.profileImagePath + '"/><div class="onlineMarkerBG"><div class="onlineMarker"></div></div></div><a class="contactData" href="/Profile/ProfileData?userId=' + data1.userId + '">' + data1.firstName + " " + data1.surname + '</a></div>';
+                                result += '<div class="contactDiv"><div class="contactImg"><img class="contactImg" src="' + data1.profileImagePath + '"/><div class="onlineMarkerBG"><div class="onlineMarker"></div></div></div><a class="contactData" href="/Profile/ProfileData/' + data1.userId + '">' + data1.firstName + " " + data1.surname + '</a></div>';
                             } else {
-                                result += '<div class="contactDiv"><div class="contactImg"><img class="contactImg" src="' + data1.profileImagePath + '"/></div><a class="contactData" href="/Profile/ProfileData?userId=' + data1.userId + '">' + data1.firstName + " " + data1.surname + '</a></div>';
+                                result += '<div class="contactDiv"><div class="contactImg"><img class="contactImg" src="' + data1.profileImagePath + '"/></div><a class="contactData" href="/Profile/ProfileData/' + data1.userId + '">' + data1.firstName + " " + data1.surname + '</a></div>';
                             }
                         },
                         complete: function () {

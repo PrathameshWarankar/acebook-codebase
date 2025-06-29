@@ -109,6 +109,7 @@ namespace AceBookApp.Controllers
             {
                 //add new post's data in database
                 post.UserId = CurrentUserId;
+                post.Email = User.Identity?.Name;
                 Random r = new Random();
                 post.PostId = HomeController.loggedUser.UserId + r.Next();
                 post.Caption = p.Caption;
@@ -160,7 +161,7 @@ namespace AceBookApp.Controllers
                             containerClient = await blobServiceClient.CreateBlobContainerAsync(CurrentUserId + "-posts");
                         }
 
-                        BlobClient blobClient = containerClient.GetBlobClient(Path.GetFileName(file.FileName));
+                        BlobClient blobClient = containerClient.GetBlobClient(Path.GetFileName(random.ToString()));
 
                         using (var stream = file.OpenReadStream())
                         {
