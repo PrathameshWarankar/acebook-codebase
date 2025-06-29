@@ -80,7 +80,7 @@
                 {
                     string p = @post.Imagepath;
 
-                    TimeSpan time = DateTime.Now.Subtract(post.Date);
+                    TimeSpan time = DateTime.UtcNow.Subtract(post.Date);
 
                     <div class="feedPost" id="@post.PostId">
 
