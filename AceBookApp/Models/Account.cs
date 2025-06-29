@@ -1,11 +1,16 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AceBookApp.Models
 {
+    [Index(nameof(Email), IsUnique = true)]
     public class Account
     {
+        [Key]
+        public string UserId { get; set; }
+
         [Required]
         public string FirstName { get; set; }
 
@@ -13,7 +18,6 @@ namespace AceBookApp.Models
         public string Surname { get; set; }
 
         [Required]
-        [Key]
         [RegularExpression(@"^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$")]
         public string Email { get; set; }
 

@@ -5,7 +5,7 @@ namespace AceBookApp.Models
     public class AdditionAccountDetail
     {
         [Key]
-        public string Loggedemail { get; set; }
+        public string LoggedUserId { get; set; }
 
         public string? WorkInfo1 { get; set; }
 

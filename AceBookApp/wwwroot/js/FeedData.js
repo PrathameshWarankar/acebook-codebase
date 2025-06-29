@@ -68,7 +68,7 @@ function DisplayLikes(myData) {
         success: function (data) {
             var result = '';
             for (var i = 0; i < data.length; i++) {
-                result += '<span class="likedEmail">' + data[i].likedByName + '</span></br>';
+                result += '<span class="likedUserId">' + data[i].likedByName + '</span></br>';
             }
             var likedNames = document.getElementById(myData)?.getElementsByClassName("likedNames")[0];
             if (likedNames) {
@@ -315,17 +315,17 @@ $(document).ready(function () {
                 return;
             }
             for (var i = 0; i < data.length; i++) {
-                (function (email) {
-                    var value = { "email": email };
+                (function (userId) {
+                    var value = { "userId": userId };
                     $.ajax({
                         url: 'https://' + location.host + '/Profile/GetProfileDetails',
                         method: 'POST',
                         data: value,
                         success: function (data1) {
                             if (data1.status == "Online") {
-                                result += '<div class="contactDiv"><div class="contactImg"><img class="contactImg" src="' + data1.profileImagePath + '"/><div class="onlineMarkerBG"><div class="onlineMarker"></div></div></div><a class="contactData" href="/Profile/ProfileData?email=' + data1.email + '">' + data1.firstName + " " + data1.surname + '</a></div>';
+                                result += '<div class="contactDiv"><div class="contactImg"><img class="contactImg" src="' + data1.profileImagePath + '"/><div class="onlineMarkerBG"><div class="onlineMarker"></div></div></div><a class="contactData" href="/Profile/ProfileData/' + data1.userId + '">' + data1.firstName + " " + data1.surname + '</a></div>';
                             } else {
-                                result += '<div class="contactDiv"><div class="contactImg"><img class="contactImg" src="' + data1.profileImagePath + '"/></div><a class="contactData" href="/Profile/ProfileData?email=' + data1.email + '">' + data1.firstName + " " + data1.surname + '</a></div>';
+                                result += '<div class="contactDiv"><div class="contactImg"><img class="contactImg" src="' + data1.profileImagePath + '"/></div><a class="contactData" href="/Profile/ProfileData/' + data1.userId + '">' + data1.firstName + " " + data1.surname + '</a></div>';
                             }
                         },
                         complete: function () {
