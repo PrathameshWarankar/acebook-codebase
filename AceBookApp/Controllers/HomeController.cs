@@ -2,6 +2,7 @@
 using AceBookApp.Models;
 using Azure.Identity;
 using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
 using Azure.Storage.Sas;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -202,14 +203,27 @@ namespace AceBookApp.Controllers
             var credential = new DefaultAzureCredential(options);
             var blobServiceClient = new BlobServiceClient(new Uri(blobEndpoint), credential);
 
+            // --- Cache the User Delegation Key ---
+            var delegationKeyCacheKey = "UserDelegationKey";
+            UserDelegationKey delegationKey;
+
+            if (!_memoryCache.TryGetValue(delegationKeyCacheKey, out delegationKey))
+            {
+                var start = DateTimeOffset.UtcNow;
+                var end = start.AddHours(2);
+                delegationKey = blobServiceClient.GetUserDelegationKey(start, end);
+
+                // Set cache to expire 5 minutes before the key actually expires
+                var cacheDuration = delegationKey.SignedExpiresOn - DateTimeOffset.UtcNow - TimeSpan.FromMinutes(5);
+                
+                if (cacheDuration < TimeSpan.Zero) cacheDuration = TimeSpan.FromMinutes(1);
+
+                _memoryCache.Set(delegationKeyCacheKey, delegationKey, cacheDuration);
+            }
+
             // Get the container and blob client
             var containerClient = blobServiceClient.GetBlobContainerClient(containerName);
             var blobClient = containerClient.GetBlobClient(blobName);
-
-            // Get a User Delegation Key
-            var delegationKey = blobServiceClient.GetUserDelegationKey(
-                DateTimeOffset.UtcNow,
-                DateTimeOffset.UtcNow.AddHours(2));
 
             // Create SAS builder
             var sasBuilder = new BlobSasBuilder
@@ -224,7 +238,7 @@ namespace AceBookApp.Controllers
             sasBuilder.SetPermissions(BlobSasPermissions.Read);
 
             // Generate SAS token
-            var sasToken = sasBuilder.ToSasQueryParameters(delegationKey.Value, storageAccountName).ToString();
+            var sasToken = sasBuilder.ToSasQueryParameters(delegationKey, storageAccountName).ToString();
 
             _memoryCache.Set(containerName + "/" + blobName, $"{blobClient.Uri}?{sasToken}", TimeSpan.FromMinutes(15));
 

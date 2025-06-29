@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace AceBookApp.Controllers
 {
@@ -13,13 +14,15 @@ namespace AceBookApp.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IHostEnvironment _host;
+        private static IMemoryCache _memoryCache;
         protected string CurrentUserId => HomeController.loggedUser.UserId.ToString();
 
         //initializes AppDbContext
-        public ProfileController(AppDbContext context, IHostEnvironment host)
+        public ProfileController(AppDbContext context, IHostEnvironment host, IMemoryCache memoryCache)
         {
             _context = context;
             _host = host;
+            _memoryCache = memoryCache;
         }
 
         public static FriendRequest frData = new FriendRequest();
@@ -33,8 +36,8 @@ namespace AceBookApp.Controllers
 
                 //query to check if friend req already exists
                 var existingReqCheckQuery = await (from entry in _context.FriendRequests
-                                                  where entry.FromRequest == fromRequest && entry.ToRequest == toRequest
-                                                  select entry).SingleOrDefaultAsync();
+                                                   where entry.FromRequest == fromRequest && entry.ToRequest == toRequest
+                                                   select entry).SingleOrDefaultAsync();
 
                 var isNoti = await _context.Notifications
                             .Where(_ => _.NotifiedBy == CurrentUserId && _.NotiType == "Add Friend")
@@ -92,8 +95,8 @@ namespace AceBookApp.Controllers
         public async Task<string> IsReqSent(string toRequest)
         {
             var reqCheckQuery = await (from entry in _context.FriendRequests
-                                      where entry.FromRequest == CurrentUserId && entry.ToRequest == toRequest
-                                      select entry).FirstOrDefaultAsync();
+                                       where entry.FromRequest == CurrentUserId && entry.ToRequest == toRequest
+                                       select entry).FirstOrDefaultAsync();
 
             if (reqCheckQuery != null)
                 return "Yes";
@@ -105,9 +108,9 @@ namespace AceBookApp.Controllers
         public async Task<string> IsFriend(string toRequest)
         {
             var frndCheckQuery = await (from entry in _context.Friends
-                                       where (entry.FromRequest == CurrentUserId && entry.ToRequest == toRequest)
-                                          || (entry.ToRequest == CurrentUserId && entry.FromRequest == toRequest)
-                                       select entry).FirstOrDefaultAsync();
+                                        where (entry.FromRequest == CurrentUserId && entry.ToRequest == toRequest)
+                                           || (entry.ToRequest == CurrentUserId && entry.FromRequest == toRequest)
+                                        select entry).FirstOrDefaultAsync();
 
             if (frndCheckQuery != null)
                 return "Yes";
@@ -125,8 +128,8 @@ namespace AceBookApp.Controllers
             fr.SentDate = DateTime.UtcNow;
 
             var frndListQuery = await (from entry in _context.Friends
-                                      orderby entry.SentDate descending
-                                      select entry).ToListAsync();
+                                       orderby entry.SentDate descending
+                                       select entry).ToListAsync();
 
             //create friend id for first entry
             if (frndListQuery == null || frndListQuery.Count() == 0)
@@ -155,27 +158,25 @@ namespace AceBookApp.Controllers
         //method to fetch account details of user
         public async Task<IActionResult> GetProfileDetails(string userId)
         {
-            if (userId == null)
+            Account acct;
+
+            if (string.IsNullOrEmpty(userId)) userId = CurrentUserId;
+
+            if (!_memoryCache.TryGetValue("ProfileDetails_" + userId, out acct))
             {
-                var myAccDetailsQuery = await _context.Accounts
-                                        .Where(x => x.UserId == CurrentUserId)
-                                        .FirstOrDefaultAsync();
-                myAccDetailsQuery.CoverImagePath = HomeController.SasTokenGenerator(myAccDetailsQuery.CoverImagePath.Split("/")[3], myAccDetailsQuery.CoverImagePath.Split("/")[4]);
-                myAccDetailsQuery.ProfileImagePath = HomeController.SasTokenGenerator(myAccDetailsQuery.ProfileImagePath.Split("/")[3], myAccDetailsQuery.ProfileImagePath.Split("/")[4]);
-                
-                return Json(myAccDetailsQuery);
-            }
-            else
-            {
-                var accDetailsQuery = await _context.Accounts
+                acct = await _context.Accounts
                                         .Where(x => x.UserId == userId)
                                         .FirstOrDefaultAsync();
 
-                accDetailsQuery.CoverImagePath = HomeController.SasTokenGenerator(accDetailsQuery.CoverImagePath.Split("/")[3], accDetailsQuery.CoverImagePath.Split("/")[4]);
-                accDetailsQuery.ProfileImagePath = HomeController.SasTokenGenerator(accDetailsQuery.ProfileImagePath.Split("/")[3], accDetailsQuery.ProfileImagePath.Split("/")[4]);
+                acct.CoverImagePath = HomeController.SasTokenGenerator(acct.CoverImagePath.Split("/")[3], acct.CoverImagePath.Split("/")[4]);
+                acct.ProfileImagePath = HomeController.SasTokenGenerator(acct.ProfileImagePath.Split("/")[3], acct.ProfileImagePath.Split("/")[4]);
 
-                return Json(accDetailsQuery);
+                _memoryCache.Set("ProfileDetails_" + userId, acct, TimeSpan.FromMinutes(10));
+
+                return Json(acct);
             }
+
+            return Json(acct);
         }
 
         //method to additional account's work details in database
@@ -344,9 +345,9 @@ namespace AceBookApp.Controllers
         public async Task<IActionResult> GetFriendReq(string userId)
         {
             var query = await (from req in _context.FriendRequests
-                              where req.ToRequest == userId
-                              orderby req.SentDate descending
-                              select req).ToListAsync();
+                               where req.ToRequest == userId
+                               orderby req.SentDate descending
+                               select req).ToListAsync();
 
             return Json(query);
         }
@@ -355,8 +356,8 @@ namespace AceBookApp.Controllers
         public async Task<IActionResult> DeleteReq(string fromRequest, string toRequest)
         {
             var reqQuery = await (from req in _context.FriendRequests
-                                 where req.FromRequest == fromRequest && req.ToRequest == toRequest
-                                 select req).FirstOrDefaultAsync();
+                                  where req.FromRequest == fromRequest && req.ToRequest == toRequest
+                                  select req).FirstOrDefaultAsync();
 
             _context.FriendRequests.Remove(reqQuery);
             await _context.SaveChangesAsync();
@@ -368,9 +369,9 @@ namespace AceBookApp.Controllers
         public async Task<IActionResult> GetFriendList(string userId)
         {
             var frndListQuery = await (from req in _context.Friends
-                                      where req.ToRequest == userId || req.FromRequest == userId
-                                      orderby req.SentDate descending
-                                      select req).ToListAsync();
+                                       where req.ToRequest == userId || req.FromRequest == userId
+                                       orderby req.SentDate descending
+                                       select req).ToListAsync();
 
             return Json(frndListQuery);
         }
@@ -379,8 +380,8 @@ namespace AceBookApp.Controllers
         public async Task<IActionResult> GetPostsList(string userId)
         {
             var postsQuery = await (from post in _context.Posts
-                                   where post.UserId == userId
-                                   select post).ToListAsync();
+                                    where post.UserId == userId
+                                    select post).ToListAsync();
 
             postsQuery.ForEach(post => post.Imagepath = HomeController.SasTokenGenerator(post.Imagepath.Split("/")[3], post.Imagepath.Split("/")[4]));
 
@@ -391,8 +392,8 @@ namespace AceBookApp.Controllers
         public async Task<IActionResult> GetPostsLikedByMe()
         {
             var myLikedPostsQuery = await (from like in _context.Likes
-                                          where like.LikedBy == CurrentUserId
-                                          select like.PostId).ToListAsync();
+                                           where like.LikedBy == CurrentUserId
+                                           select like.PostId).ToListAsync();
 
             return Json(myLikedPostsQuery);
         }
@@ -401,8 +402,8 @@ namespace AceBookApp.Controllers
         public async Task<IActionResult> ProfileImgUpload(IFormFile profileImg)
         {
             var account = await (from acc in _context.Accounts
-                                where acc.UserId == CurrentUserId
-                                select acc).FirstOrDefaultAsync();
+                                 where acc.UserId == CurrentUserId
+                                 select acc).FirstOrDefaultAsync();
 
             Result result = await ImgPath(profileImg);
             result.actionItem = "FeedData";
@@ -423,8 +424,8 @@ namespace AceBookApp.Controllers
         public async Task<IActionResult> CoverImgUpload(IFormFile coverImg)
         {
             var account = await (from acc in _context.Accounts
-                                where acc.UserId == CurrentUserId
-                                select acc).FirstOrDefaultAsync();
+                                 where acc.UserId == CurrentUserId
+                                 select acc).FirstOrDefaultAsync();
 
             Result result = await ImgPath(coverImg);
             result.actionItem = "FeedData";
@@ -518,8 +519,8 @@ namespace AceBookApp.Controllers
         public async Task<IActionResult> Settings(string userId)
         {
             var account = await (from acc in _context.Accounts
-                                where acc.UserId == CurrentUserId
-                                select acc).FirstOrDefaultAsync();
+                                 where acc.UserId == CurrentUserId
+                                 select acc).FirstOrDefaultAsync();
 
             return View(account);
         }
@@ -530,8 +531,10 @@ namespace AceBookApp.Controllers
             Account account = new Account();
 
             var myAcc = await (from acc in _context.Accounts
-                              where acc.UserId == CurrentUserId
-                              select acc).FirstOrDefaultAsync();
+                               where acc.UserId == CurrentUserId
+                               select acc).FirstOrDefaultAsync();
+
+            _memoryCache.Remove("ProfileDetails_" + CurrentUserId); 
 
             if (type == "name")
             {
@@ -617,8 +620,8 @@ namespace AceBookApp.Controllers
         public async Task<string> UpdatePassword(string currPass, string newPass)
         {
             var myAcc = await (from acc in _context.Accounts
-                              where acc.UserId == CurrentUserId
-                              select acc).FirstOrDefaultAsync();
+                               where acc.UserId == CurrentUserId
+                               select acc).FirstOrDefaultAsync();
 
             if (myAcc.Password != currPass)
             {

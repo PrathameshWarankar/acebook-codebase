@@ -241,12 +241,12 @@ namespace AceBookApp.Controllers
         }
 
         //method to return all posts id
-        public async Task<ActionResult> AllPostIds()
+        public async Task<ActionResult> AllPosts()
         {
-            var postIds = await (from post in _context.Posts
-                                select post.PostId).ToListAsync();
+            var posts = await (from post in _context.Posts
+                                select post).Take(20).ToListAsync();
 
-            return Json(postIds);
+            return Json(posts);
         }
 
         //method to be executed with a post is liked/unliked

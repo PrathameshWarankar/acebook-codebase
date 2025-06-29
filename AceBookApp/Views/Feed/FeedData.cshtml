@@ -119,21 +119,31 @@
                         </div>
 
                         <div class="likeCommentCount" onclick="GetCommentsCount('@post.PostId')">
+                            @{
+                                var total = (int)ViewBag.PostLikeCount[c];
+                                bool liked = ViewBag.LikedByMe.Contains(post.PostId);
+                                string label;
+
+                                if (total == 0)
+                                    label = "";
+                                else if (total == 1)
+                                    label = liked ? "You" : "1 other";
+                                else
+                                    label = liked ? $"You and {total - 1} other{(total == 2 ? "" : "s")}"
+                                    : $"{total} others";
+                            }
+
                             @if (ViewBag.PostLikeCount[c] == 0)
                             {
                                 <img class="postLike" alt="not liked image" src="~/images/white-solid-color.jpg" />
                                 <h3 class="likeCount"></h3>
                             }
-                            else if (ViewBag.PostLikeCount[c] == 1)
-                            {
-                                <img class="postLike" alt="liked image" src="~/images/postLike.png" />
-                                <h3 class="likeCount" onmouseover="DisplayLikes('@post.PostId')" onmouseout="DisplayLikesHide('@post.PostId')">@ViewBag.PostLikeCount[c] other</h3>
-                            }
                             else
                             {
                                 <img onclick="test()" alt="liked image" class="postLike" src="~/images/postLike.png" />
-                                <h3 class="likeCount" onmouseover="DisplayLikes('@post.PostId')" onmouseout="DisplayLikesHide('@post.PostId')">@ViewBag.PostLikeCount[c] others</h3>
+                                <h3 class="likeCount" onmouseover="DisplayLikes('@post.PostId')" onmouseout="DisplayLikesHide('@post.PostId')">@label</h3>
                             }
+
                             <div class="commentCountDiv">
                                 <h3 class="commentCount"></h3>
                             </div>
@@ -141,7 +151,13 @@
 
                         <div class="likeComment">
                             <div class="likeDiv">
-                                <img class="likeBtnImg" alt="like button image" src="~/images/likebutton.png" />
+                                @if (liked)
+                                {
+                                    <img class="likeBtnImg" alt="like button image" src="~/images/likedbutton.png" />
+                                } else
+                                {
+                                    <img class="likeBtnImg" alt="like button image" src="~/images/likebutton.png" />
+                                }
                                 <span class="like">Like</span>
                             </div>
                             <div class="commentDiv" onclick="ShowComments('@post.PostId'); AddingComment('@post.PostId');">
