@@ -52,7 +52,7 @@ namespace AceBookApp.Controllers
 
                 fr.FromRequest = fromRequest;
                 fr.ToRequest = toRequest;
-                fr.SentDate = DateTime.Now;
+                fr.SentDate = DateTime.UtcNow;
 
                 var frndReqListQuery = await (from entry in _context.FriendRequests
                                               orderby entry.SentDate descending
@@ -122,7 +122,7 @@ namespace AceBookApp.Controllers
 
             fr.FromRequest = fromRequest;
             fr.ToRequest = toRequest;
-            fr.SentDate = DateTime.Now;
+            fr.SentDate = DateTime.UtcNow;
 
             var frndListQuery = await (from entry in _context.Friends
                                       orderby entry.SentDate descending

@@ -115,7 +115,7 @@ namespace AceBookApp.Controllers
                 post.Caption = p.Caption;
                 post.Likes = 0;
                 post.Imagepath = result.message;
-                post.Date = DateTime.Now;
+                post.Date = DateTime.UtcNow;
 
                 _context.Posts.Add(post);
 
@@ -328,7 +328,7 @@ namespace AceBookApp.Controllers
             comment.CommentedText = text;
             comment.CommentedBy = CurrentUserId;
             comment.CommentedByName = fullname;
-            comment.CommentedDate = DateTime.Now;
+            comment.CommentedDate = DateTime.UtcNow;
             comment.CommentedByImagepath = profileImage;
             _context.Comments.Add(comment);
 
