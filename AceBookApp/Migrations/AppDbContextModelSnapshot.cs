@@ -17,14 +17,14 @@ namespace AceBookApp.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "6.0.0")
+                .HasAnnotation("ProductVersion", "9.0.6")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder, 1L, 1);
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("AceBookApp.Models.Account", b =>
                 {
-                    b.Property<string>("Email")
+                    b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("CoverImagePath")
@@ -41,6 +41,10 @@ namespace AceBookApp.Migrations
                     b.Property<string>("DOBYear")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -64,14 +68,17 @@ namespace AceBookApp.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("Email");
+                    b.HasKey("UserId");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.ToTable("Accounts");
                 });
 
             modelBuilder.Entity("AceBookApp.Models.AdditionAccountDetail", b =>
                 {
-                    b.Property<string>("Loggedemail")
+                    b.Property<string>("LoggedUserId")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("CollegeInfo")
@@ -101,7 +108,7 @@ namespace AceBookApp.Migrations
                     b.Property<string>("WorkInfo3")
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("Loggedemail");
+                    b.HasKey("LoggedUserId");
 
                     b.ToTable("additionAccountDetails");
                 });
@@ -112,7 +119,7 @@ namespace AceBookApp.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CommentId"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CommentId"));
 
                     b.Property<string>("CommentedBy")
                         .IsRequired()
@@ -190,7 +197,7 @@ namespace AceBookApp.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LikeId"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LikeId"));
 
                     b.Property<string>("LikedBy")
                         .IsRequired()
@@ -215,7 +222,7 @@ namespace AceBookApp.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotificationId"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotificationId"));
 
                     b.Property<string>("NotiStatus")
                         .IsRequired()
@@ -266,6 +273,10 @@ namespace AceBookApp.Migrations
 
                     b.Property<int>("Likes")
                         .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("PostId");
 

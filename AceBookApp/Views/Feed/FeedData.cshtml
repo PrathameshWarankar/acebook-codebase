@@ -20,7 +20,7 @@
                 <img class="myProfilelogoImg" alt="my profile photo" src="@Url.Content(ViewBag.ProfileUrl)" />
             </div>
             <div class="myProfileText">
-                <a class="myProfileTextA" href='@Url.Action("ProfileData", "Profile", new { email = ViewBag.Email })'>@ViewBag.Fullname</a>
+                <a class="myProfileTextA" href='@Url.Action("ProfileData", "Profile", new { userId = ViewBag.UserId })'>@ViewBag.Fullname</a>
             </div>
         </div>
         <div id="friends">
@@ -28,7 +28,7 @@
                 <img class="friendslogoImg" alt="friends logo" src="~/images/friendslogo.png" />
             </div>
             <div class="friendsText">
-                <a class="friendsTextA" href='@Url.Action("Friends", "Profile", new { email = ViewBag.Email })'>Friends</a>
+                <a class="friendsTextA" href='@Url.Action("Friends", "Profile", new { userId = ViewBag.UserId })'>Friends</a>
             </div>
         </div>
         <div id="mostRecent">
@@ -89,7 +89,7 @@
                                 <img class="feedPostPhoto" alt="profile img" src="@Url.Content(ViewBag.FeedPostProfileUrl[c])" />
                             </div>
                             <div class="postName">
-                                <a href='@Url.Action("ProfileData", "Profile", new { email = ViewBag.PostEmails[c] })'>@ViewBag.Names[c]</a>
+                                <a href='@Url.Action("ProfileData", "Profile", new { userId = ViewBag.PostUserIds[c] })'>@ViewBag.Names[c]</a>
                             </div>
                             <div class="postDate">
                                 @if (Math.Floor(time.TotalHours) == 0)

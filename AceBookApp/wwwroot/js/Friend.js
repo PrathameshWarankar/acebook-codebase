@@ -4,22 +4,22 @@ function showError(error) {
 }
 
 //method to accept friend request
-function ConfirmBtn(email) {
+function ConfirmBtn(userId) {
     var value = {
-        "fromRequest": email,
-        "toRequest": $(location).attr('href').split("email=")[1]
+        "fromRequest": userId,
+        "toRequest": $(location).attr('href').split("userId=")[1]
     }
     $.ajax({
         url: 'https://' + location.host + '/Profile/AddFriend',
         method: 'Post',
         data: value,
         success: function (data) {
-            var divId = email + "-Del";
+            var divId = userId + "-Del";
             document.getElementById(divId).textContent = "Request accepted";
             document.getElementById(divId).style.cursor = "no-drop";
             document.getElementById(divId).style.color = "#BCC0C4";
             document.getElementById(divId).style.marginTop = "25px";
-            document.getElementById(email).style.display = "none";
+            document.getElementById(userId).style.display = "none";
 
             $.ajax({
                 url: 'https://' + location.host + '/Profile/DeleteReq',
@@ -37,22 +37,22 @@ function ConfirmBtn(email) {
 }
 
 //method to delete friend request
-function DeleteBtn(email) {
-    var len = email.length
+function DeleteBtn(userId) {
+    var len = userId.length
     var value = {
-        "fromRequest": email.substr(0, len - 4),
-        "toRequest": $(location).attr('href').split("email=")[1]
+        "fromRequest": userId.substr(0, len - 4),
+        "toRequest": $(location).attr('href').split("userId=")[1]
     }
     $.ajax({
         url: 'https://' + location.host + '/Profile/DeleteReq',
         method: 'Post',
         data: value,
         success: function (data1) {
-            document.getElementById(email).textContent = "Request deleted";
-            document.getElementById(email).style.cursor = "no-drop";
-            document.getElementById(email).style.color = "#BCC0C4";
-            document.getElementById(email).style.marginTop = "25px";
-            document.getElementById(email.substr(0, len - 4)).style.display = "none";
+            document.getElementById(userId).textContent = "Request deleted";
+            document.getElementById(userId).style.cursor = "no-drop";
+            document.getElementById(userId).style.color = "#BCC0C4";
+            document.getElementById(userId).style.marginTop = "25px";
+            document.getElementById(userId.substr(0, len - 4)).style.display = "none";
         },
         error: function (xhr, status, error) {
             showError(error);
@@ -61,9 +61,9 @@ function DeleteBtn(email) {
 }
 
 //display friend's profile when clicked on account name
-function FrndProfileDisplay(email) {
-    var modEmail = '/Profile/ProfileData?email=' + email
-    document.getElementById("profileLoader").setAttribute('data', modEmail);
+function FrndProfileDisplay(userId) {
+    var modUserId = '/Profile/ProfileData?userId=' + userId
+    document.getElementById("profileLoader").setAttribute('data', modUserId);
     $('.FriendProfileDiv').show();
 
     setTimeout(function () {
@@ -97,7 +97,7 @@ function ajaxPromise(options) {
 // Loads friend requests and renders them
 function loadFriendRequests() {
     var value = {
-        "email": $(location).attr('href').split("email=")[1]
+        "userId": $(location).attr('href').split("userId=")[1]
     };
     ajaxPromise({
         url: 'https://' + location.host + '/Profile/GetFriendReq',
@@ -115,7 +115,7 @@ function loadFriendRequests() {
             return ajaxPromise({
                 url: 'https://' + location.host + '/Profile/GetProfileDetails',
                 method: 'Post',
-                data: { "email": req.fromRequest }
+                data: { "userId": req.fromRequest }
             });
         });
         Promise.all(requests).then(function (profiles) {
@@ -124,8 +124,8 @@ function loadFriendRequests() {
                 result += '<div class="gridItem">' +
                     '<div class="requestedAccImgDiv"><img class="requestedAccImg" src="' + data1.profileImagePath + '"/></div>' +
                     '<div class="requestedAccName"><span class="requestedAccNameA">' + data1.firstName + ' ' + data1.surname + '</span></div>' +
-                    '<button id="' + data1.email + '" class="confirmBtn" onclick="ConfirmBtn(this.id)">Confirm</button><br/>' +
-                    '<button class="deleteBtn" id="' + data1.email + '-Del" onclick="DeleteBtn(this.id)">Delete</button>' +
+                    '<button id="' + data1.userId + '" class="confirmBtn" onclick="ConfirmBtn(this.id)">Confirm</button><br/>' +
+                    '<button class="deleteBtn" id="' + data1.userId + '-Del" onclick="DeleteBtn(this.id)">Delete</button>' +
                     '</div>';
             });
             document.getElementsByClassName("FriendsResult")[0].innerHTML = result;
@@ -139,7 +139,7 @@ function loadFriendRequests() {
 // Loads all friends and renders them
 function loadAllFriends() {
     var value = {
-        "email": $(location).attr('href').split("email=")[1]
+        "userId": $(location).attr('href').split("userId=")[1]
     };
     ajaxPromise({
         url: 'https://' + location.host + '/Profile/GetFriendList',
@@ -152,16 +152,16 @@ function loadAllFriends() {
             return;
         }
         var requests = data.map(function (item) {
-            var email = (item.fromRequest == value.email) ? item.toRequest : item.fromRequest;
+            var userId = (item.fromRequest == value.userId) ? item.toRequest : item.fromRequest;
             return ajaxPromise({
                 url: 'https://' + location.host + '/Profile/GetProfileDetails',
                 method: 'Post',
-                data: { "email": email }
+                data: { "userId": userId }
             });
         });
         Promise.all(requests).then(function (profiles) {
             profiles.forEach(function (data1) {
-                result += '<div class="frndAcc" id="' + data1.email + '" onclick="FrndProfileDisplay(this.id)">' +
+                result += '<div class="frndAcc" id="' + data1.userId + '" onclick="FrndProfileDisplay(this.id)">' +
                     '<div class="frndAccImgDiv"><img class="frndAccImg" src="' + data1.profileImagePath + '"/></div>' +
                     '<div class="frndAccNameDiv"><span class="frndAccName">' + data1.firstName + ' ' + data1.surname + '</span></div>' +
                     '</div>';

@@ -4,6 +4,8 @@ namespace AceBookApp.Models
 {
     public class Post
     {
+        public string UserId { get; set; }
+        
         public string Email { get; set; }
 
         public string PostId { get; set; }

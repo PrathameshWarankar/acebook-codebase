@@ -13,7 +13,7 @@ namespace AceBookApp.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IHostEnvironment _host;
-        protected string CurrentUserEmail => User.Identity?.Name;
+        protected string CurrentUserId => HomeController.loggedUser.UserId.ToString();
 
         //initializes AppDbContext
         public ProfileController(AppDbContext context, IHostEnvironment host)
@@ -37,7 +37,7 @@ namespace AceBookApp.Controllers
                                                   select entry).SingleOrDefaultAsync();
 
                 var isNoti = await _context.Notifications
-                            .Where(_ => _.NotifiedBy == CurrentUserEmail && _.NotiType == "Add Friend")
+                            .Where(_ => _.NotifiedBy == CurrentUserId && _.NotiType == "Add Friend")
                             .FirstOrDefaultAsync();
 
                 //if friend req already exists, delete the req
@@ -92,7 +92,7 @@ namespace AceBookApp.Controllers
         public async Task<string> IsReqSent(string toRequest)
         {
             var reqCheckQuery = await (from entry in _context.FriendRequests
-                                      where entry.FromRequest == CurrentUserEmail && entry.ToRequest == toRequest
+                                      where entry.FromRequest == CurrentUserId && entry.ToRequest == toRequest
                                       select entry).FirstOrDefaultAsync();
 
             if (reqCheckQuery != null)
@@ -105,8 +105,8 @@ namespace AceBookApp.Controllers
         public async Task<string> IsFriend(string toRequest)
         {
             var frndCheckQuery = await (from entry in _context.Friends
-                                       where (entry.FromRequest == CurrentUserEmail && entry.ToRequest == toRequest)
-                                          || (entry.ToRequest == CurrentUserEmail && entry.FromRequest == toRequest)
+                                       where (entry.FromRequest == CurrentUserId && entry.ToRequest == toRequest)
+                                          || (entry.ToRequest == CurrentUserId && entry.FromRequest == toRequest)
                                        select entry).FirstOrDefaultAsync();
 
             if (frndCheckQuery != null)
@@ -146,18 +146,18 @@ namespace AceBookApp.Controllers
         }
 
         //returns view of profile
-        public IActionResult ProfileData(string email)
+        public IActionResult ProfileData(string userId)
         {
             return View();
         }
 
         //method to fetch account details of user
-        public async Task<IActionResult> GetProfileDetails(string email)
+        public async Task<IActionResult> GetProfileDetails(string userId)
         {
-            if (email == null)
+            if (userId == null)
             {
                 var myAccDetailsQuery = await _context.Accounts
-                                        .Where(x => x.Email == CurrentUserEmail)
+                                        .Where(x => x.UserId == CurrentUserId)
                                         .FirstOrDefaultAsync();
                 myAccDetailsQuery.CoverImagePath = HomeController.SasTokenGenerator(myAccDetailsQuery.CoverImagePath.Split("/")[3], myAccDetailsQuery.CoverImagePath.Split("/")[4]);
                 myAccDetailsQuery.ProfileImagePath = HomeController.SasTokenGenerator(myAccDetailsQuery.ProfileImagePath.Split("/")[3], myAccDetailsQuery.ProfileImagePath.Split("/")[4]);
@@ -167,7 +167,7 @@ namespace AceBookApp.Controllers
             else
             {
                 var accDetailsQuery = await _context.Accounts
-                                        .Where(x => x.Email == email)
+                                        .Where(x => x.UserId == userId)
                                         .FirstOrDefaultAsync();
 
                 accDetailsQuery.CoverImagePath = HomeController.SasTokenGenerator(accDetailsQuery.CoverImagePath.Split("/")[3], accDetailsQuery.CoverImagePath.Split("/")[4]);
@@ -182,13 +182,13 @@ namespace AceBookApp.Controllers
         {
             AdditionAccountDetail details = new AdditionAccountDetail();
             var isEntry = await _context.additionAccountDetails
-                            .Where(x => x.Loggedemail == CurrentUserEmail)
+                            .Where(x => x.LoggedUserId == CurrentUserId)
                             .FirstOrDefaultAsync();
 
             //if details do not exists previously
             if (isEntry == null)
             {
-                details.Loggedemail = CurrentUserEmail;
+                details.LoggedUserId = CurrentUserId;
                 details.WorkInfo1 = i1;
                 details.WorkInfo2 = i2;
                 details.WorkInfo3 = i3;
@@ -213,12 +213,12 @@ namespace AceBookApp.Controllers
             if (type == "College")
             {
                 var isEntry = await _context.additionAccountDetails
-                                .FirstOrDefaultAsync(x => x.Loggedemail == CurrentUserEmail);
+                                .FirstOrDefaultAsync(x => x.LoggedUserId == CurrentUserId);
 
                 //if college details do not exists previously
                 if (isEntry == null)
                 {
-                    details.Loggedemail = CurrentUserEmail;
+                    details.LoggedUserId = CurrentUserId;
                     details.CollegeInfo = i1;
                     _context.additionAccountDetails.Add(details);
                 }
@@ -234,11 +234,11 @@ namespace AceBookApp.Controllers
             if (type == "School")
             {
                 var isEntry = await _context.additionAccountDetails
-                                                .FirstOrDefaultAsync(x => x.Loggedemail == CurrentUserEmail);
+                                                .FirstOrDefaultAsync(x => x.LoggedUserId == CurrentUserId);
                 //if school details do not exists previously
                 if (isEntry == null)
                 {
-                    details.Loggedemail = CurrentUserEmail;
+                    details.LoggedUserId = CurrentUserId;
                     details.SchoolInfo = i1;
                     _context.additionAccountDetails.Add(details);
                 }
@@ -254,11 +254,11 @@ namespace AceBookApp.Controllers
             if (type == "City")
             {
                 var isEntry = await _context.additionAccountDetails
-                                                .FirstOrDefaultAsync(x => x.Loggedemail == CurrentUserEmail);
+                                                .FirstOrDefaultAsync(x => x.LoggedUserId == CurrentUserId);
                 //if city details do not exists previously
                 if (isEntry == null)
                 {
-                    details.Loggedemail = CurrentUserEmail;
+                    details.LoggedUserId = CurrentUserId;
                     details.PlaceInfo = i1;
                     _context.additionAccountDetails.Add(details);
                 }
@@ -274,11 +274,11 @@ namespace AceBookApp.Controllers
             if (type == "Contact")
             {
                 var isEntry = await _context.additionAccountDetails
-                                                .FirstOrDefaultAsync(x => x.Loggedemail == CurrentUserEmail);
+                                                .FirstOrDefaultAsync(x => x.LoggedUserId == CurrentUserId);
                 //if contact details do not exists previously
                 if (isEntry == null)
                 {
-                    details.Loggedemail = CurrentUserEmail;
+                    details.LoggedUserId = CurrentUserId;
                     details.PhoneInfo = i1;
                     _context.additionAccountDetails.Add(details);
                 }
@@ -294,11 +294,11 @@ namespace AceBookApp.Controllers
             if (type == "Website")
             {
                 var isEntry = await _context.additionAccountDetails
-                                                .FirstOrDefaultAsync(x => x.Loggedemail == CurrentUserEmail);
+                                                .FirstOrDefaultAsync(x => x.LoggedUserId == CurrentUserId);
                 //if website details do not exists previously
                 if (isEntry == null)
                 {
-                    details.Loggedemail = CurrentUserEmail;
+                    details.LoggedUserId = CurrentUserId;
                     details.SocialAccInfo = i1;
                     _context.additionAccountDetails.Add(details);
                 }
@@ -314,35 +314,35 @@ namespace AceBookApp.Controllers
         }
 
         //method to fetch additional details of user from database
-        public async Task<IActionResult> GetAdditionalDetails(string email)
+        public async Task<IActionResult> GetAdditionalDetails(string userId)
         {
-            if (email == null)
+            if (userId == null)
             {
                 var myDetailsQuery = await _context.additionAccountDetails
-                                    .FirstOrDefaultAsync(x => x.Loggedemail == CurrentUserEmail);
+                                    .FirstOrDefaultAsync(x => x.LoggedUserId == CurrentUserId);
 
                 return Json(myDetailsQuery);
             }
             else
             {
                 var userDetailsQuery = await _context.additionAccountDetails
-                                        .FirstOrDefaultAsync(x => x.Loggedemail == email);
+                                        .FirstOrDefaultAsync(x => x.LoggedUserId == userId);
 
                 return Json(userDetailsQuery);
             }
         }
 
         //returns friends page view
-        public IActionResult Friends(string email)
+        public IActionResult Friends(string userId)
         {
             return View();
         }
 
         //method to get list of friend requests received
-        public async Task<IActionResult> GetFriendReq(string email)
+        public async Task<IActionResult> GetFriendReq(string userId)
         {
             var query = await (from req in _context.FriendRequests
-                              where req.ToRequest == email
+                              where req.ToRequest == userId
                               orderby req.SentDate descending
                               select req).ToListAsync();
 
@@ -363,10 +363,10 @@ namespace AceBookApp.Controllers
         }
 
         //method to get list of friend
-        public async Task<IActionResult> GetFriendList(string email)
+        public async Task<IActionResult> GetFriendList(string userId)
         {
             var frndListQuery = await (from req in _context.Friends
-                                      where req.ToRequest == email || req.FromRequest == email
+                                      where req.ToRequest == userId || req.FromRequest == userId
                                       orderby req.SentDate descending
                                       select req).ToListAsync();
 
@@ -374,10 +374,10 @@ namespace AceBookApp.Controllers
         }
 
         //method to get all posts of particular user
-        public async Task<IActionResult> GetPostsList(string email)
+        public async Task<IActionResult> GetPostsList(string userId)
         {
             var postsQuery = await (from post in _context.Posts
-                                   where post.Email == email
+                                   where post.UserId == userId
                                    select post).ToListAsync();
 
             postsQuery.ForEach(post => post.Imagepath = HomeController.SasTokenGenerator(post.Imagepath.Split("/")[3], post.Imagepath.Split("/")[4]));
@@ -389,7 +389,7 @@ namespace AceBookApp.Controllers
         public async Task<IActionResult> GetPostsLikedByMe()
         {
             var myLikedPostsQuery = await (from like in _context.Likes
-                                          where like.LikedBy == CurrentUserEmail
+                                          where like.LikedBy == CurrentUserId
                                           select like.PostId).ToListAsync();
 
             return Json(myLikedPostsQuery);
@@ -399,7 +399,7 @@ namespace AceBookApp.Controllers
         public async Task<IActionResult> ProfileImgUpload(IFormFile profileImg)
         {
             var account = await (from acc in _context.Accounts
-                                where acc.Email == CurrentUserEmail
+                                where acc.UserId == CurrentUserId
                                 select acc).FirstOrDefaultAsync();
 
             Result result = await ImgPath(profileImg);
@@ -414,14 +414,14 @@ namespace AceBookApp.Controllers
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction("ProfileData", "Profile", new { email = CurrentUserEmail });
+            return RedirectToAction("ProfileData", "Profile", new { userId = CurrentUserId });
         }
 
         //method to update cover photo of logged user
         public async Task<IActionResult> CoverImgUpload(IFormFile coverImg)
         {
             var account = await (from acc in _context.Accounts
-                                where acc.Email == CurrentUserEmail
+                                where acc.UserId == CurrentUserId
                                 select acc).FirstOrDefaultAsync();
 
             Result result = await ImgPath(coverImg);
@@ -436,7 +436,7 @@ namespace AceBookApp.Controllers
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction("ProfileData", "Profile", new { email = CurrentUserEmail });
+            return RedirectToAction("ProfileData", "Profile", new { userId = CurrentUserId });
         }
 
         //method to generate path of profile/cover photo
@@ -458,13 +458,13 @@ namespace AceBookApp.Controllers
                                                 new Uri("https://acebookstorage01.blob.core.windows.net"),
                                                 new DefaultAzureCredential());
 
-                        BlobContainerClient? containerClient = blobServiceClient.GetBlobContainerClient(CurrentUserEmail.Replace("@", "").Replace(".", "") + "-profile-images");
+                        BlobContainerClient? containerClient = blobServiceClient.GetBlobContainerClient(CurrentUserId.Replace("@", "").Replace(".", "") + "-profile-images");
 
                         var exists = await containerClient.ExistsAsync();
 
                         if (!exists.Value)
                         {
-                            containerClient = await blobServiceClient.CreateBlobContainerAsync(CurrentUserEmail.Replace("@", "").Replace(".", "") + "-profile-images");
+                            containerClient = await blobServiceClient.CreateBlobContainerAsync(CurrentUserId.Replace("@", "").Replace(".", "") + "-profile-images");
                         }
 
                         BlobClient blobClient = containerClient.GetBlobClient(Path.GetFileName(file.FileName));
@@ -513,10 +513,10 @@ namespace AceBookApp.Controllers
         }
 
         //return settings page of logged user
-        public async Task<IActionResult> Settings(string email)
+        public async Task<IActionResult> Settings(string userId)
         {
             var account = await (from acc in _context.Accounts
-                                where acc.Email == CurrentUserEmail
+                                where acc.UserId == CurrentUserId
                                 select acc).FirstOrDefaultAsync();
 
             return View(account);
@@ -528,7 +528,7 @@ namespace AceBookApp.Controllers
             Account account = new Account();
 
             var myAcc = await (from acc in _context.Accounts
-                              where acc.Email == CurrentUserEmail
+                              where acc.UserId == CurrentUserId
                               select acc).FirstOrDefaultAsync();
 
             if (type == "name")
@@ -548,13 +548,13 @@ namespace AceBookApp.Controllers
                 newAcc.Gender = myAcc.Gender;
                 newAcc.ProfileImagePath = myAcc.ProfileImagePath;
                 newAcc.CoverImagePath = myAcc.CoverImagePath;
-                newAcc.Email = value1;
+                newAcc.UserId = value1;
 
                 _context.Accounts.Remove(myAcc);
                 _context.Accounts.Add(newAcc);
 
                 var myAddAcc = await (from addAcc in _context.additionAccountDetails
-                                      where addAcc.Loggedemail == CurrentUserEmail
+                                      where addAcc.LoggedUserId == CurrentUserId
                                       select addAcc).FirstOrDefaultAsync();
 
                 AdditionAccountDetail newAddAcc = new AdditionAccountDetail();
@@ -565,45 +565,45 @@ namespace AceBookApp.Controllers
                 newAddAcc.CollegeInfo = myAddAcc.CollegeInfo;
                 newAddAcc.PlaceInfo = myAddAcc.PlaceInfo;
                 newAddAcc.PhoneInfo = myAddAcc.PhoneInfo;
-                newAddAcc.Loggedemail = value1;
+                newAddAcc.LoggedUserId = value1;
 
                 _context.additionAccountDetails.Remove(myAddAcc);
                 _context.additionAccountDetails.Add(newAddAcc);
 
                 _context.Comments
-                    .Where(x => x.CommentedBy == CurrentUserEmail)
+                    .Where(x => x.CommentedBy == CurrentUserId)
                     .ToList()
                     .ForEach(a => a.CommentedBy = value1);
 
                 _context.FriendRequests
-                    .Where(x => x.FromRequest == CurrentUserEmail)
+                    .Where(x => x.FromRequest == CurrentUserId)
                     .ToList()
                     .ForEach(a => a.FromRequest = value1);
 
                 _context.FriendRequests
-                    .Where(x => x.ToRequest == CurrentUserEmail)
+                    .Where(x => x.ToRequest == CurrentUserId)
                     .ToList()
                     .ForEach(a => a.ToRequest = value1);
 
                 _context.Friends
-                    .Where(x => x.FromRequest == CurrentUserEmail)
+                    .Where(x => x.FromRequest == CurrentUserId)
                     .ToList()
                     .ForEach(a => a.FromRequest = value1);
 
                 _context.Friends
-                    .Where(x => x.ToRequest == CurrentUserEmail)
+                    .Where(x => x.ToRequest == CurrentUserId)
                     .ToList()
                     .ForEach(a => a.ToRequest = value1);
 
                 _context.Likes
-                    .Where(x => x.LikedBy == CurrentUserEmail)
+                    .Where(x => x.LikedBy == CurrentUserId)
                     .ToList()
                     .ForEach(a => a.LikedBy = value1);
 
                 _context.Posts
-                    .Where(x => x.Email == CurrentUserEmail)
+                    .Where(x => x.UserId == CurrentUserId)
                     .ToList()
-                    .ForEach(a => a.Email = value1);
+                    .ForEach(a => a.UserId = value1);
             }
 
             await _context.SaveChangesAsync();
@@ -615,7 +615,7 @@ namespace AceBookApp.Controllers
         public async Task<string> UpdatePassword(string currPass, string newPass)
         {
             var myAcc = await (from acc in _context.Accounts
-                              where acc.Email == CurrentUserEmail
+                              where acc.UserId == CurrentUserId
                               select acc).FirstOrDefaultAsync();
 
             if (myAcc.Password != currPass)
@@ -636,7 +636,7 @@ namespace AceBookApp.Controllers
             try
             {
                 var account = await (from acc in _context.Accounts
-                                     where acc.Email == CurrentUserEmail
+                                     where acc.UserId == CurrentUserId
                                      select acc).FirstOrDefaultAsync();
 
                 account.Status = "Offline";

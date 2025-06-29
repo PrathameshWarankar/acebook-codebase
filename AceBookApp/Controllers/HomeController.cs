@@ -69,8 +69,10 @@ namespace AceBookApp.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateAccount(Account acc)
         {
-            if (ModelState.IsValid)
+            try
             {
+                acc.UserId = BitConverter.ToString(SHA256.HashData(Encoding.UTF8.GetBytes(acc.Email.Trim().ToLower()))).Replace("-", "").ToLower().Substring(0, 16);
+
                 if (acc.ProfileImagePath == null && acc.Gender == "Male")
                     acc.ProfileImagePath = "https://acebookstorage01.blob.core.windows.net/default-profile-photo/maleProfilePhotoDefault.png";
                 else if (acc.ProfileImagePath == null && acc.Gender == "Female")
@@ -89,18 +91,20 @@ namespace AceBookApp.Controllers
                     _context.Accounts.Add(acc);
                     await _context.SaveChangesAsync();
                 }
-                catch (Exception ex) 
+                catch (Exception ex)
                 {
-                    if(ex.InnerException.Message.Contains("Cannot insert duplicate key"))
+                    if (ex.InnerException.Message.Contains("Cannot insert duplicate key"))
                     {
-                        return RedirectToAction("Result", "Feed", new Result { isError = true, message = "An account with this email already exists. Please try a different email.", actionItem = "CreateAccount", controllerItem = "Home" } );
+                        return RedirectToAction("Result", "Feed", new Result { isError = true, message = "An account with this email already exists. Please try a different email.", actionItem = "CreateAccount", controllerItem = "Home" });
                     }
                 }
 
                 return RedirectToAction("Success", "Home");
             }
-            else
-                return View(acc);
+            catch (Exception ex)
+            {
+                return RedirectToAction("Result", "Feed", new Result { isError = true, message = "Something went wrong. Please try again", actionItem = "CreateAccount", controllerItem = "Home" });
+            }
         }
 
         //returns success page
@@ -127,8 +131,6 @@ namespace AceBookApp.Controllers
 
                 if (result == PasswordVerificationResult.Success)
                 {
-                    loggedUser.UserId = BitConverter.ToString(SHA256.HashData(Encoding.UTF8.GetBytes(email.Trim().ToLower()))).Replace("-", "").ToLower().Substring(0, 16);
-
                     var account = await (from acc in _context.Accounts
                                          where acc.Email == email
                                          select acc).FirstOrDefaultAsync();
@@ -139,7 +141,10 @@ namespace AceBookApp.Controllers
 
                     var claims = new List<Claim> {
                                     new Claim(ClaimTypes.Name, email),
+                                    new Claim(ClaimTypes.NameIdentifier, account.UserId),
                                 };
+
+                    loggedUser.UserId = account.UserId;
 
                     var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
@@ -148,7 +153,7 @@ namespace AceBookApp.Controllers
                             new ClaimsPrincipal(claimsIdentity),
                             new AuthenticationProperties
                             {
-                                IsPersistent = false 
+                                IsPersistent = false
                             });
 
 

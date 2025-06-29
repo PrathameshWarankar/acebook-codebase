@@ -17,7 +17,7 @@ namespace AceBookApp.Controllers
         public static FriendRequest frData = new FriendRequest();
         static string fullname;
         static string profileImage;
-        protected string CurrentUserEmail => User.Identity?.Name;
+        protected string CurrentUserId => HomeController.loggedUser.UserId.ToString();
 
         //initializes AppDbContext
         public FeedController(AppDbContext context, IHostEnvironment host)
@@ -35,7 +35,7 @@ namespace AceBookApp.Controllers
                                      select post).Take(20).ToListAsync();
 
             List<string> names = new List<string>();
-            List<string> emails = new List<string>();
+            List<string> userIds = new List<string>();
             List<string> feedPostProfileUrl = new List<string>();
             List<int> postLikeCount = new List<int>();
 
@@ -43,13 +43,13 @@ namespace AceBookApp.Controllers
             {
                 //fetch account details of post owners
                 var postOwner = await (from acc in _context.Accounts
-                                            where acc.Email == post.Email
+                                            where acc.UserId == post.UserId
                                             select acc).FirstOrDefaultAsync();
 
                 postLikeCount.Add(post.Likes);
 
                 names.Add(postOwner.FirstName + " " + postOwner.Surname);
-                emails.Add(postOwner.Email);
+                userIds.Add(postOwner.UserId);
 
                 var feedPostProfileUrlSplit = postOwner.ProfileImagePath.Split("/");
                 feedPostProfileUrl.Add(HomeController.SasTokenGenerator(feedPostProfileUrlSplit[3], feedPostProfileUrlSplit[4]));
@@ -60,22 +60,22 @@ namespace AceBookApp.Controllers
 
             //get list of posts already liked by logged user
             var likedByMeQuery = await (from likes in _context.Likes
-                                        where likes.LikedBy == CurrentUserEmail
+                                        where likes.LikedBy == CurrentUserId
                                         select likes.PostId).ToListAsync();
 
             ViewBag.LikedByMe = likedByMeQuery;
 
             ViewBag.Names = names;
             ViewBag.Posts = posts;
-            ViewBag.PostEmails = emails;
+            ViewBag.PostUserIds = userIds;
             ViewBag.FeedPostProfileUrl = feedPostProfileUrl;
             ViewBag.PostLikeCount = postLikeCount;
 
-            ViewBag.Email = CurrentUserEmail;
+            ViewBag.UserId = CurrentUserId;
 
             //get account details of logged user
             var loggedAccountDetailsQuery = await (from account in _context.Accounts
-                                                   where account.Email == CurrentUserEmail
+                                                   where account.UserId == CurrentUserId
                                                    select account).FirstOrDefaultAsync();
 
             ViewBag.Firstname = loggedAccountDetailsQuery.FirstName;
@@ -108,7 +108,7 @@ namespace AceBookApp.Controllers
             else
             {
                 //add new post's data in database
-                post.Email = CurrentUserEmail;
+                post.UserId = CurrentUserId;
                 Random r = new Random();
                 post.PostId = HomeController.loggedUser.UserId + r.Next();
                 post.Caption = p.Caption;
@@ -151,13 +151,13 @@ namespace AceBookApp.Controllers
                                                 new Uri("https://acebookstorage01.blob.core.windows.net"),
                                                 new DefaultAzureCredential());
 
-                        BlobContainerClient? containerClient = blobServiceClient.GetBlobContainerClient(CurrentUserEmail.Replace("@", "").Replace(".", "") + "-posts");
+                        BlobContainerClient? containerClient = blobServiceClient.GetBlobContainerClient(CurrentUserId + "-posts");
 
                         var exists = await containerClient.ExistsAsync();
 
                         if (!exists.Value)
                         {
-                            containerClient = await blobServiceClient.CreateBlobContainerAsync(CurrentUserEmail.Replace("@", "").Replace(".", "") + "-posts");
+                            containerClient = await blobServiceClient.CreateBlobContainerAsync(CurrentUserId + "-posts");
                         }
 
                         BlobClient blobClient = containerClient.GetBlobClient(Path.GetFileName(file.FileName));
@@ -169,11 +169,6 @@ namespace AceBookApp.Controllers
 
                         path = blobClient.Uri.ToString();
 
-                        //Directory.CreateDirectory(Path.GetDirectoryName(path));
-                        //using (Stream fileStream = new FileStream(path, FileMode.Create, FileAccess.Write))
-                        //{
-                        //    file.CopyTo(fileStream);
-                        //}
                     }
                     catch (Exception ex)
                     {
@@ -219,11 +214,11 @@ namespace AceBookApp.Controllers
         }
 
         //returns profile page of acebook users
-        [Route("Feed/Profile/{email}")]
-        public IActionResult Profile(string email)
+        [Route("Feed/Profile/{userId}")]
+        public IActionResult Profile(string userId)
         {
-            frData.ToRequest = email;
-            ViewData["Email"] = email;
+            frData.ToRequest = userId;
+            ViewData["UserId"] = userId;
             return View();
         }
 
@@ -233,7 +228,7 @@ namespace AceBookApp.Controllers
             List<SelectListItem> reqList = new List<SelectListItem>();
 
             var friendReqQuery = await (from item in _context.FriendRequests
-                                       where item.ToRequest == CurrentUserEmail
+                                       where item.ToRequest == CurrentUserId
                                        select item.FromRequest).ToListAsync();
 
             foreach (var item in friendReqQuery)
@@ -263,26 +258,26 @@ namespace AceBookApp.Controllers
                            select post).FirstOrDefaultAsync();
 
             var isLike = await _context.Likes
-                            .FirstOrDefaultAsync(_ => _.LikedBy == CurrentUserEmail && _.PostId == id);
+                            .FirstOrDefaultAsync(_ => _.LikedBy == CurrentUserId && _.PostId == id);
 
             var isNoti = await _context.Notifications
-                            .FirstOrDefaultAsync(_ => _.NotifiedBy == CurrentUserEmail && _.PostId == id && _.NotiType == "Like");
+                            .FirstOrDefaultAsync(_ => _.NotifiedBy == CurrentUserId && _.PostId == id && _.NotiType == "Like");
 
             //if post was not liked previously by logged user
             if (isLike == null)
             {
                 p.Likes += 1;
                 like.PostId = id;
-                like.LikedBy = CurrentUserEmail;
+                like.LikedBy = CurrentUserId;
                 like.LikedByName = fullname;
                 _context.Likes.Add(like);
 
                 //send notification for liked post to post owner
                 Notification noti = new Notification();
-                if (p.Email != CurrentUserEmail)
+                if (p.UserId != CurrentUserId)
                 {
-                    noti.NotifiedBy = CurrentUserEmail;
-                    noti.NotifiedTo = p.Email;
+                    noti.NotifiedBy = CurrentUserId;
+                    noti.NotifiedTo = p.UserId;
                     noti.NotiType = "Like";
                     noti.PostId = id;
                     noti.NotiStatus = "Unread";
@@ -297,7 +292,7 @@ namespace AceBookApp.Controllers
                 p.Likes -= 1;
                 _context.Likes.Remove(isLike);
 
-                if (p.Email != CurrentUserEmail)
+                if (p.UserId != CurrentUserId)
                 {
                     _context.Notifications.Remove(isNoti);
                 }
@@ -330,7 +325,7 @@ namespace AceBookApp.Controllers
             p.Comments += 1;
             comment.PostId = id;
             comment.CommentedText = text;
-            comment.CommentedBy = CurrentUserEmail;
+            comment.CommentedBy = CurrentUserId;
             comment.CommentedByName = fullname;
             comment.CommentedDate = DateTime.Now;
             comment.CommentedByImagepath = profileImage;
@@ -339,10 +334,10 @@ namespace AceBookApp.Controllers
             Notification noti = new Notification();
 
             //send notification for commented post to post owner
-            if (p.Email != CurrentUserEmail)
+            if (p.UserId != CurrentUserId)
             {
-                noti.NotifiedBy = CurrentUserEmail;
-                noti.NotifiedTo = p.Email;
+                noti.NotifiedBy = CurrentUserId;
+                noti.NotifiedTo = p.UserId;
                 noti.NotiType = "Comment";
                 noti.PostId = id;
                 noti.NotiStatus = "Unread";
@@ -370,11 +365,11 @@ namespace AceBookApp.Controllers
         public async Task<IActionResult> GetContacts()
         {
             var getFriendsQuery1 = await (from acc in _context.Friends
-                                         where acc.ToRequest == CurrentUserEmail
+                                         where acc.ToRequest == CurrentUserId
                                          select acc.FromRequest).ToListAsync();
 
             var getFriendsQuery2 = await (from acc in _context.Friends
-                                    where acc.FromRequest == CurrentUserEmail
+                                    where acc.FromRequest == CurrentUserId
                                     select acc.ToRequest).ToListAsync();
 
             getFriendsQuery1.AddRange(getFriendsQuery2);
@@ -386,7 +381,7 @@ namespace AceBookApp.Controllers
         public async Task<IActionResult> GetMyNotifications()
         {
             var getMyNotiQuery = await (from noti in _context.Notifications
-                                       where noti.NotifiedTo == CurrentUserEmail
+                                       where noti.NotifiedTo == CurrentUserId
                                        orderby noti descending
                                        select noti).ToListAsync();
 
@@ -401,7 +396,7 @@ namespace AceBookApp.Controllers
                 var notifications = await _context.Notifications
                                     .Where(noti => noti.NotiType == type &&
                                                    noti.NotifiedBy == id &&
-                                                   noti.NotifiedTo == CurrentUserEmail)
+                                                   noti.NotifiedTo == CurrentUserId)
                                     .ToListAsync();
 
                 notifications.ForEach(entry => entry.NotiStatus = "Read");
@@ -411,7 +406,7 @@ namespace AceBookApp.Controllers
                 var notifications = await _context.Notifications
                                     .Where(noti => noti.NotiType == type &&
                                                    noti.PostId == id &&
-                                                   noti.NotifiedTo == CurrentUserEmail)
+                                                   noti.NotifiedTo == CurrentUserId)
                                     .ToListAsync();
 
                 notifications.ForEach(entry => entry.NotiStatus = "Read");

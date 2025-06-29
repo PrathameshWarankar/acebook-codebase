@@ -14,12 +14,12 @@ function Search(data) {
                 if (data[i] && data[i].profileImagePath) {
                     result += '<div class="searchResultNew"><div class="searchImgDiv"><img class="searchImg" src="' +
                         data[i].profileImagePath +
-                        '"/></div><div class="searchText"><a class="searchTextA" href="/Profile/ProfileData?email=' +
-                        data[i].email + '">' + data[i].firstName + " " + data[i].surname + '</a></div></div>';
+                        '"/></div><div class="searchText"><a class="searchTextA" href="/Profile/ProfileData?userId=' +
+                        data[i].userId + '">' + data[i].firstName + " " + data[i].surname + '</a></div></div>';
                 } else if (data[i]) {
                     // fallback/default image
-                    result += '<div class="searchResultNew"><div class="searchImgDiv"><img class="searchImg" src="/images/default-profile.png"/></div><div class="searchText"><a class="searchTextA" href="/Profile/ProfileData?email=' +
-                        data[i].email + '">' + data[i].firstName + " " + data[i].surname + '</a></div></div>';
+                    result += '<div class="searchResultNew"><div class="searchImgDiv"><img class="searchImg" src="/images/default-profile.png"/></div><div class="searchText"><a class="searchTextA" href="/Profile/ProfileData?userId=' +
+                        data[i].userId + '">' + data[i].firstName + " " + data[i].surname + '</a></div></div>';
                 }
             }
             document.getElementById("result").innerHTML = result;
@@ -59,7 +59,7 @@ $(document).ready(function () {
             data: value,
             success: function (data) {
                 if (!data) return;
-                myEmail = data.email;
+                myUserId = data.userId;
                 var nameElem = document.getElementsByClassName("searchFeedSettingProfileName")[0];
                 var imgElem = document.getElementsByClassName("searchFeedSettingProfileImg")[0];
                 if (nameElem) nameElem.textContent = data.firstName + " " + data.surname;
@@ -104,17 +104,17 @@ $(document).ready(function () {
                         $.ajax({
                             url: 'https://' + location.host + '/Profile/GetProfileDetails',
                             method: 'Post',
-                            data: { "email": notiData.notifiedBy },
+                            data: { "userId": notiData.notifiedBy },
                             success: function (data1) {
                                 var profile = Array.isArray(data1) ? data1[0] : data1;
                                 var imgSrc = (profile && profile.profileImagePath) ? profile.profileImagePath : "/images/default-profile.png";
                                 var name = (profile && profile.firstName && profile.surname) ? profile.firstName + ' ' + profile.surname : "Unknown";
                                 if (notiData.notiType == "Like") {
-                                    notiDiv.innerHTML = '<a href="' + 'https://' + location.host + '/Profile/ProfileData?email=' + notiData.notifiedTo + '#' + notiData.postId + '"><img class="notifiedByImg" src="' + imgSrc + '"/><div class="notifiedByName"><text><b>' + name + '</b> liked your photo</text></div><div class="notiMarker"></div></a>';
+                                    notiDiv.innerHTML = '<a href="' + 'https://' + location.host + '/Profile/ProfileData?userId=' + notiData.notifiedTo + '#' + notiData.postId + '"><img class="notifiedByImg" src="' + imgSrc + '"/><div class="notifiedByName"><text><b>' + name + '</b> liked your photo</text></div><div class="notiMarker"></div></a>';
                                 } else if (notiData.notiType == "Comment") {
-                                    notiDiv.innerHTML = '<a href="' + 'https://' + location.host + '/Profile/ProfileData?email=' + notiData.notifiedTo + '#' + notiData.postId + '#comment"><img class="notifiedByImg" src="' + imgSrc + '"/><div class="notifiedByName"><text><b>' + name + '</b> commented on your photo</text></div><div class="notiMarker"></div></a>';
+                                    notiDiv.innerHTML = '<a href="' + 'https://' + location.host + '/Profile/ProfileData?userId=' + notiData.notifiedTo + '#' + notiData.postId + '#comment"><img class="notifiedByImg" src="' + imgSrc + '"/><div class="notifiedByName"><text><b>' + name + '</b> commented on your photo</text></div><div class="notiMarker"></div></a>';
                                 } else if (notiData.notiType == "Add Friend") {
-                                    notiDiv.innerHTML = '<a href="' + 'https://' + location.host + '/Profile/Friends?email=' + notiData.notifiedTo + '"><img class="notifiedByImg" src="' + imgSrc + '"/><div class="notifiedByName"><text><b>' + name + '</b> sent you friend request</text></div><div class="notiMarker"></div></a>';
+                                    notiDiv.innerHTML = '<a href="' + 'https://' + location.host + '/Profile/Friends?userId=' + notiData.notifiedTo + '"><img class="notifiedByImg" src="' + imgSrc + '"/><div class="notifiedByName"><text><b>' + name + '</b> sent you friend request</text></div><div class="notiMarker"></div></a>';
                                 }
                                 // Set marker visibility and sizing
                                 var notifiedByNameElem = notiDiv.getElementsByClassName("notifiedByName")[0];
@@ -166,8 +166,8 @@ $(document).ready(function () {
             method: 'Post',
             data: {},
             success: function (data) {
-                if (data && data.email)
-                    window.location.href = "https://" + window.location.host + "/Profile/ProfileData?email=" + data.email;
+                if (data && data.userId)
+                    window.location.href = "https://" + window.location.host + "/Profile/ProfileData?userId=" + data.userId;
             },
             error: function (xhr, status, error) {
                 alert("An error occurred: " + error);
@@ -183,7 +183,7 @@ $(document).ready(function () {
         data: value,
         success: function (data) {
             if (!data) return;
-            myEmail = data.email;
+            myUserId = data.userId;
             var nameElem = document.getElementsByClassName("searchFeedSettingProfileName")[0];
             var imgElem = document.getElementsByClassName("searchFeedSettingProfileImg")[0];
             var rightImgElem = document.getElementsByClassName("myProfilelogoImgRight")[0];

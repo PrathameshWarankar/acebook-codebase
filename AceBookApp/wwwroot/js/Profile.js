@@ -10,7 +10,7 @@ $.ajaxSetup({
 // Utility functions
 const baseUrl = `https://${location.host}`;
 
-function getProfileEmailFromUrl() {
+function getProfileUserIdFromUrl() {
     return $(location).attr('href').substr(35 + location.host.length).split('#')[0];
 }
 
@@ -27,7 +27,7 @@ function DisplayLikes(postId) {
         success: function (data) {
             let result = '';
             for (let i = 0; i < data.length; i++) {
-                result += `<span class="myLikedEmail">${data[i].likedByName}</span></br>`;
+                result += `<span class="myLikedUserId">${data[i].likedByName}</span></br>`;
             }
             const likedNames = document.getElementById(postId).getElementsByClassName("myLikedNames")[0];
             likedNames.style.display = "block";
@@ -60,7 +60,7 @@ function GetCommentList(postId) {
         success: function (data) {
             let result = '';
             for (let i = 0; i < data.length; i++) {
-                result += '<div class="commentDetails"><div class="commentImgDiv"><img class="commentImg" src="' + data[i].commentedByImagepath + '"/></div><div class="commentData"><div><a class="commentName" href="/Profile/ProfileData?email=' + data[i].commentedBy + '">' + data[i].commentedByName + '</a></br><span class="commentText">' + data[i].commentedText + '</span ></div></div></div>';
+                result += '<div class="commentDetails"><div class="commentImgDiv"><img class="commentImg" src="' + data[i].commentedByImagepath + '"/></div><div class="commentData"><div><a class="commentName" href="/Profile/ProfileData?userId=' + data[i].commentedBy + '">' + data[i].commentedByName + '</a></br><span class="commentText">' + data[i].commentedText + '</span ></div></div></div>';
             }
             document.getElementById(postId).getElementsByClassName("myCommentsList")[0].innerHTML = result;
         },
@@ -142,8 +142,8 @@ function Submit1() {
 }
 
 $(document).ready(function () {
-    let myEmail;
-    const profileEmail = getProfileEmailFromUrl();
+    let myUserId;
+    const profileUserId = getProfileUserIdFromUrl();
 
     // Hide all profile action divs initially
     $('.myProfileHeaderProfileAddEditDiv, .myProfileHeaderProfileEditDiv, .myProfileHeaderProfileCancelReqDiv, .myProfileHeaderProfileFrndAcceptedDiv, .myProfileHeaderProfileAddFriendDiv').addClass('hidden');
@@ -215,7 +215,7 @@ $(document).ready(function () {
         $.ajax({
             url: `${baseUrl}/Profile/GetAdditionalDetails`,
             method: 'POST',
-            data: { email: getProfileEmailFromUrl() },
+            data: { userId: getProfileUserIdFromUrl() },
             success: function (data) {
                 if (!data || data.workInfo1 == null) {
                     $(".aboutSectionRightOverviewWork1aSpan").html('No workplace to show');
@@ -261,7 +261,7 @@ $(document).ready(function () {
         $('.aboutSectionRightWorkAddInput1Div, .aboutSectionRightWorkAddInput2Div, .aboutSectionRightWorkAddInput3Div')
             .addClass('hidden');
 
-        if (typeof myEmail !== "undefined" && myEmail !== getProfileEmailFromUrl()) {
+        if (typeof myUserId !== "undefined" && myUserId !== getProfileUserIdFromUrl()) {
             $('.aboutSectionRightWorkAddDiv1, .aboutSectionRightWorkAddDiv2, .aboutSectionRightWorkAddDiv3').addClass('hidden');
         } else {
             $('.aboutSectionRightWorkAddDiv1').removeClass('hidden');
@@ -270,7 +270,7 @@ $(document).ready(function () {
         $.ajax({
             url: `${baseUrl}/Profile/GetAdditionalDetails`,
             method: 'POST',
-            data: { email: getProfileEmailFromUrl() },
+            data: { userId: getProfileUserIdFromUrl() },
             success: function (data) {
                 if (!data || data.workInfo1 == null) {
                     $(".aboutSectionRightWorkResult1aSpan").html('No workplace to show');
@@ -307,7 +307,7 @@ $(document).ready(function () {
         $('.aboutSectionRightPlaceDiv').removeClass('hidden');
         $('.aboutSectionRightPlaceAddInput1Div').addClass('hidden');
 
-        if (typeof myEmail !== "undefined" && myEmail !== getProfileEmailFromUrl()) {
+        if (typeof myUserId !== "undefined" && myUserId !== getProfileUserIdFromUrl()) {
             $('.aboutSectionRightPlaceAddDiv').addClass('hidden');
         } else {
             $('.aboutSectionRightPlaceAddDiv').removeClass('hidden');
@@ -316,7 +316,7 @@ $(document).ready(function () {
         $.ajax({
             url: `${baseUrl}/Profile/GetAdditionalDetails`,
             method: 'POST',
-            data: { email: getProfileEmailFromUrl() },
+            data: { userId: getProfileUserIdFromUrl() },
             success: function (data) {
                 if (!data || data.placeInfo == null) {
                     $(".aboutSectionRightPlaceResult1aSpan").html('No city to show');
@@ -340,7 +340,7 @@ $(document).ready(function () {
         $('.aboutSectionRightContactDiv').removeClass('hidden');
         $('.aboutSectionRightContactAddInput1Div, .aboutSectionRightContactAddInput2Div').addClass('hidden');
 
-        if (typeof myEmail !== "undefined" && myEmail !== getProfileEmailFromUrl()) {
+        if (typeof myUserId !== "undefined" && myUserId !== getProfileUserIdFromUrl()) {
             $('.aboutSectionRightContactAddDiv1').addClass('hidden');
         } else {
             $('.aboutSectionRightContactAddDiv1').removeClass('hidden');
@@ -349,7 +349,7 @@ $(document).ready(function () {
         $.ajax({
             url: `${baseUrl}/Profile/GetProfileDetails`,
             method: 'POST',
-            data: { email: getProfileEmailFromUrl() },
+            data: { userId: getProfileUserIdFromUrl() },
             success: function (data) {
                 if (data.gender === "Male") {
                     $('.aboutSectionRightContactGenderMaleDiv').removeClass('hidden');
@@ -368,7 +368,7 @@ $(document).ready(function () {
         $.ajax({
             url: `${baseUrl}/Profile/GetAdditionalDetails`,
             method: 'POST',
-            data: { email: getProfileEmailFromUrl() },
+            data: { userId: getProfileUserIdFromUrl() },
             success: function (data) {
                 if (!data || data.phoneInfo == null) {
                     $(".aboutSectionRightContactResult1aSpan").html('No phone number to show');
@@ -424,7 +424,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "email": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
+                "userId": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -476,7 +476,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "email": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
+                "userId": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -526,7 +526,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "email": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
+                "userId": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -576,7 +576,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "email": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
+                "userId": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -626,7 +626,7 @@ $(document).ready(function () {
 
         setTimeout(function () {
             var value = {
-                "email": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
+                "userId": $(location).attr('href').substr(35 + location.host.length).split('#')[0]
             }
             $.ajax({
                 url: 'https://' + location.host + '/Profile/GetAdditionalDetails',
@@ -649,7 +649,7 @@ $(document).ready(function () {
     $.ajax({
         url: `${baseUrl}/Profile/GetProfileDetails`,
         method: 'POST',
-        data: { email: profileEmail },
+        data: { userId: profileUserId },
         success: function (data) {
             $(".myProfileHeaderCoverImg")[0].src = data.coverImagePath;
             $(".myProfileHeaderProfileImg")[0].src = data.profileImagePath;
@@ -665,7 +665,7 @@ $(document).ready(function () {
         $.ajax({
             url: `${baseUrl}/Profile/GetFriendList`,
             method: 'POST',
-            data: { email: profileEmail },
+            data: { userId: profileUserId },
             success: function (data) {
                 $(selector).text(`${data.length} friends`);
             },
@@ -683,8 +683,8 @@ $(document).ready(function () {
         method: 'POST',
         data: {},
         success: function (data) {
-            myEmail = data.email;
-            if (myEmail !== profileEmail) {
+            myUserId = data.userId;
+            if (myUserId !== profileUserId) {
                 $('.myProfileHeaderProfileEditDiv, .myProfileHeaderProfileFrndAcceptedDiv').addClass('hidden');
                 $(".myProfileHeaderCoverEditBtnDiv, .myProfileHeaderProfieUploadImg, .myProfileHeaderProfieUpload").css("visibility", "hidden");
             } else {
@@ -734,7 +734,7 @@ $(document).ready(function () {
     $.ajax({
         url: `${baseUrl}/Profile/GetAdditionalDetails`,
         method: 'POST',
-        data: { email: profileEmail },
+        data: { userId: profileUserId },
         success: function (data) {
             populateAdditionalDetails(
                 { span: ".aboutSectionRightOverviewWork1aSpan", bspan: ".aboutSectionRightOverviewWork1bSpan", div: ".aboutSectionRightOverviewWorkDiv" },
@@ -751,7 +751,7 @@ $(document).ready(function () {
     $.ajax({
         url: `${baseUrl}/Profile/GetAdditionalDetails`,
         method: 'POST',
-        data: { email: profileEmail },
+        data: { userId: profileUserId },
         success: function (data) {
             populateAdditionalDetails(
                 { span: ".postOptionLeftWork1aSpan", bspan: ".postOptionLeftWork1bSpan", div: ".postOptionLeftWorkDiv" },
@@ -771,12 +771,12 @@ $(document).ready(function () {
         $.ajax({
             url: `${baseUrl}/Profile/IsReqSent`,
             method: 'POST',
-            data: { toRequest: profileEmail },
+            data: { toRequest: profileUserId },
             success: function (data) {
                 if (data === "Yes") {
                     $('.myProfileHeaderProfileAddEditDiv, .myProfileHeaderProfileCancelReqDiv').removeClass('hidden');
                     $('.myProfileHeaderProfileAddFriendDiv, .myProfileHeaderProfileFrndAcceptedDiv, .myProfileHeaderProfileEditDiv').addClass('hidden');
-                } else if (myEmail === profileEmail) {
+                } else if (myUserId === profileUserId) {
                     $('.myProfileHeaderProfileCancelReqDiv, .myProfileHeaderProfileAddFriendDiv, .myProfileHeaderProfileFrndAcceptedDiv').addClass('hidden');
                     $('.myProfileHeaderProfileEditDiv').removeClass('hidden');
                 } else {
@@ -788,13 +788,13 @@ $(document).ready(function () {
                 $.ajax({
                     url: `${baseUrl}/Profile/IsFriend`,
                     method: 'POST',
-                    data: { toRequest: profileEmail },
+                    data: { toRequest: profileUserId },
                     success: function (data) {
                         if (data === "Yes") {
                             $('.myProfileHeaderProfileCancelReqDiv, .myProfileHeaderProfileAddFriendDiv').addClass('hidden');
                             $('.myProfileHeaderProfileAddEditDiv, .myProfileHeaderProfileFrndAcceptedDiv').removeClass('hidden');
                             $('.myProfileHeaderProfileEditDiv').addClass('hidden');
-                        } else if (myEmail === profileEmail) {
+                        } else if (myUserId === profileUserId) {
                             $('.myProfileHeaderProfileCancelReqDiv, .myProfileHeaderProfileAddFriendDiv, .myProfileHeaderProfileFrndAcceptedDiv').addClass('hidden');
                             $('.myProfileHeaderProfileEditDiv').removeClass('hidden');
                         } else {
@@ -819,22 +819,23 @@ $(document).ready(function () {
         $.ajax({
             url: `${baseUrl}/Profile/GetFriendList`,
             method: 'POST',
-            data: { email: profileEmail },
+            data: { userId: profileUserId },
             success: function (data) {
                 let result = '';
                 let len = limit ? Math.min(data.length, limit) : data.length;
                 for (let i = 0; i < len; i++) {
-                    let email = (data[i].fromRequest === profileEmail) ? data[i].toRequest : data[i].fromRequest;
+                    let userId = (data[i].fromRequest === profileUserId) ? data[i].toRequest : data[i].fromRequest;
                     $.ajax({
                         url: `${baseUrl}/Profile/GetProfileDetails`,
                         method: 'POST',
-                        data: { email: email },
+                        data: { userId: userId },
                         async: false,
                         success: function (data1) {
                             if (selector === ".aboutSectionRightFriendsListDiv") {
-                                result += '<div class="frndAcc" id="' + data1.email + '" onclick="window.location.href=\'/Profile/ProfileData?email=' + email + '\'"><div class="frndAccImgDiv"><img class="frndAccImg" src="' + data1.profileImagePath + '"/></div><div class="frndAccNameDiv"><span class="frndAccName">' + data1.firstName + ' ' + data1.surname + '</span></div></div>';
+                                result += '<div class="frndAcc" id="' + data1.userId + '" onclick="window.location.href=\'/Profile/ProfileData?userId=' + userId + '\'"><div class="frndAccImgDiv"><img class="frndAccImg" src="' + data1.profileImagePath + '"/></div><div class="frndAccNameDiv"><span class="frndAccName">' + data1.firstName + ' ' + data1.surname + '</span></div></div>';
                             } else {
-                                result += '<div class="frndAccPost" id="' + data1.email + '" onclick="window.location.href=\'/Profile/ProfileData?email=' + email + '\'"><div class="frndAccPostImgDiv"><img class="frndAccPostImg" src="' + data1.profileImagePath + '"/></div><div class="frndAccPostNameDiv"><span class="frndAccPostName">' + data1.firstName + ' ' + data1.surname + '</span></div></div>';                            }
+                                result += '<div class="frndAccPost" id="' + data1.userId + '" onclick="window.location.href=\'/Profile/ProfileData?userId=' + userId + '\'"><div class="frndAccPostImgDiv"><img class="frndAccPostImg" src="' + data1.profileImagePath + '"/></div><div class="frndAccPostNameDiv"><span class="frndAccPostName">' + data1.firstName + ' ' + data1.surname + '</span></div></div>';
+                            }
                         },
                         error: function (xhr, status, error) {
                             showError(error);
@@ -852,7 +853,7 @@ $(document).ready(function () {
     populateFriendsList(".postOptionLeftFriendsListDiv", 6);
 
     $(".aboutSectionRightFriendsHeaderFrndReqDiv").click(function () {
-        window.location.href = `/Profile/Friends?email=${profileEmail}`;
+        window.location.href = `/Profile/Friends?userId=${profileUserId}`;
     });
 
     // Populate posts for about and photos tab
@@ -860,7 +861,7 @@ $(document).ready(function () {
         $.ajax({
             url: `${baseUrl}/Profile/GetPostsList`,
             method: 'POST',
-            data: { email: profileEmail },
+            data: { userId: profileUserId },
             success: function (data) {
                 let result = '';
                 let len = limit ? Math.min(data.length, limit) : data.length;
@@ -886,7 +887,7 @@ $(document).ready(function () {
         $.ajax({
             url: `${baseUrl}/Profile/SendRequest`,
             method: 'POST',
-            data: { fromRequest: myEmail, toRequest: profileEmail },
+            data: { fromRequest: myUserId, toRequest: profileUserId },
             success: function () {
                 if ($('.myProfileHeaderProfileCancelReqDiv').hasClass('hidden')) {
                     $('.myProfileHeaderProfileAddEditDiv, .myProfileHeaderProfileCancelReqDiv').removeClass('hidden');
@@ -914,7 +915,7 @@ $(document).ready(function () {
     $.ajax({
         url: `${baseUrl}/Profile/GetPostsList`,
         method: 'POST',
-        data: { email: profileEmail },
+        data: { userId: profileUserId },
         success: function (data) {
             data.sort((a, b) => new Date(b.date) - new Date(a.date));
             for (let i = 0; i < data.length; i++) {
@@ -953,7 +954,7 @@ $(document).ready(function () {
                     $.ajax({
                         url: `${baseUrl}/Profile/GetProfileDetails`,
                         method: 'POST',
-                        data: { email: post.email },
+                        data: { userId: post.userId },
                         success: function (data1) {
                             postDiv.querySelector(".myPostImg").src = data1.profileImagePath;
                             postDiv.querySelector(".myPostName").textContent = data1.firstName + " " + data1.surname;
@@ -979,7 +980,7 @@ $(document).ready(function () {
             $.ajax({
                 url: `${baseUrl}/Profile/GetPostsLikedByMe`,
                 method: 'POST',
-                data: { email: profileEmail },
+                data: { userId: profileUserId },
                 success: function (likedPosts) {
                     for (let i = 0; i < likedPosts.length; i++) {
                         let op = likedPosts[i];
