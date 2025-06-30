@@ -174,6 +174,14 @@ img {
     cursor: pointer;
 }
 
+#email-error, #pass-error {
+    color: red;
+    font-size: 0.8em;
+    position: relative;
+    top: -8px;
+    left: 2px;
+}
+
 /* Responsive adjustments for smaller screens */
 @media (max-width: 600px) {
     #createacc {

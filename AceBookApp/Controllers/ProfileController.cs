@@ -4,6 +4,7 @@ using Azure.Identity;
 using Azure.Storage.Blobs;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -599,13 +600,16 @@ namespace AceBookApp.Controllers
                                where acc.UserId == CurrentUserId
                                select acc).FirstOrDefaultAsync();
 
-            if (myAcc.Password != currPass)
+            var passwordHasher = new PasswordHasher<IdentityUser>();
+            var result = passwordHasher.VerifyHashedPassword(null, myAcc.Password, currPass);
+
+            if (result != PasswordVerificationResult.Success)
             {
                 return "Wrong Password";
             }
             else
             {
-                myAcc.Password = newPass;
+                myAcc.Password = passwordHasher.HashPassword(null, newPass);
                 await _context.SaveChangesAsync();
                 return "Success";
             }
