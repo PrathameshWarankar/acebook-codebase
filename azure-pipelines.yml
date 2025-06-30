@@ -39,7 +39,7 @@ steps:
 
 - task: AzureWebApp@1
   inputs:
-    azureSubscription: 'devops-to-azure'  # Replace with your actual service connection name
-    appName: 'acebook'    # Replace with your App Service name
+    azureSubscription: 'devops-to-azure'  
+    appName: 'acebook'    
     appType: 'webApp' 
     package: '$(Build.ArtifactStagingDirectory)/**/*.zip'
