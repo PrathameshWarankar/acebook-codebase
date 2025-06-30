@@ -667,7 +667,12 @@ $(document).ready(function () {
             method: 'POST',
             data: { userId: profileUserId },
             success: function (data) {
-                $(selector).text(`${data.length} friends`);
+                if (data.length === 1) {
+                    $(selector).text("1 friend");
+                }
+                else {
+                    $(selector).text(`${data.length} friends`);
+                }
             },
             error: function (xhr, status, error) {
                 showError(error);
@@ -1099,6 +1104,9 @@ $(document).ready(function () {
         var myProfileHeaderDiv = document.getElementsByClassName("myProfileHeaderDiv")[0];
         var myProfileHeaderContent = document.getElementsByClassName("myProfileHeaderContent")[0];
         var postOptionDiv = document.getElementsByClassName("postOptionDiv")[0];
+        var aboutSectionDiv = document.getElementsByClassName("aboutSectionDiv")[0];
+        var aboutSectionRightFriendsDiv = document.getElementsByClassName("aboutSectionRightFriendsDiv")[0];
+        var aboutSectionRightPhotosDiv = document.getElementsByClassName("aboutSectionRightPhotosDiv")[0];
 
         if (searchBar) {
             searchBar.style.display = "none";
@@ -1114,6 +1122,29 @@ $(document).ready(function () {
 
         if (postOptionDiv) {
             postOptionDiv.style.paddingLeft = "0";
+            postOptionDiv.style.position = "relative";
+            postOptionDiv.style.top = "-55px";
+        }
+
+        if (aboutSectionDiv) {
+            aboutSectionDiv.style.margin = "0";
+            aboutSectionDiv.style.position = "relative";
+            aboutSectionDiv.style.top = "-55px";
+            aboutSectionDiv.style.marginTop = "15px"
+        }
+
+        if (aboutSectionRightFriendsDiv) {
+            aboutSectionRightFriendsDiv.style.margin = "0";
+            aboutSectionRightFriendsDiv.style.position = "relative";
+            aboutSectionRightFriendsDiv.style.top = "-55px";
+            aboutSectionRightFriendsDiv.style.marginTop = "15px"
+        }
+
+        if (aboutSectionRightPhotosDiv) {
+            aboutSectionRightPhotosDiv.style.margin = "0";
+            aboutSectionRightPhotosDiv.style.position = "relative";
+            aboutSectionRightPhotosDiv.style.top = "-55px";
+            aboutSectionRightPhotosDiv.style.marginTop = "15px"
         }
     }
 });
