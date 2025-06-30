@@ -128,7 +128,7 @@ $(document).ready(function () {
             method: 'Post',
             data: value,
             success: function (data) {
-                alert('Please re-login to the application')
+                alert('Contact updated. Please re-login to the application')
                 $.post('https://' + location.host + '/Profile/Logout', function () {
                     window.location.href = "https://" + window.location.host + "/Home/Login";
                 });

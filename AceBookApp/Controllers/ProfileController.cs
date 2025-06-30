@@ -534,8 +534,6 @@ namespace AceBookApp.Controllers
                                where acc.UserId == CurrentUserId
                                select acc).FirstOrDefaultAsync();
 
-            _memoryCache.Remove("ProfileDetails_" + CurrentUserId); 
-
             if (type == "name")
             {
                 myAcc.FirstName = value1;
@@ -553,7 +551,8 @@ namespace AceBookApp.Controllers
                 newAcc.Gender = myAcc.Gender;
                 newAcc.ProfileImagePath = myAcc.ProfileImagePath;
                 newAcc.CoverImagePath = myAcc.CoverImagePath;
-                newAcc.UserId = value1;
+                newAcc.UserId = myAcc.UserId;
+                newAcc.Email = value1;
 
                 _context.Accounts.Remove(myAcc);
                 _context.Accounts.Add(newAcc);
@@ -562,56 +561,33 @@ namespace AceBookApp.Controllers
                                       where addAcc.LoggedUserId == CurrentUserId
                                       select addAcc).FirstOrDefaultAsync();
 
-                AdditionAccountDetail newAddAcc = new AdditionAccountDetail();
-                newAddAcc.WorkInfo1 = myAddAcc.WorkInfo1;
-                newAddAcc.WorkInfo2 = myAddAcc.WorkInfo2;
-                newAddAcc.WorkInfo3 = myAddAcc.WorkInfo3;
-                newAddAcc.SchoolInfo = myAddAcc.SchoolInfo;
-                newAddAcc.CollegeInfo = myAddAcc.CollegeInfo;
-                newAddAcc.PlaceInfo = myAddAcc.PlaceInfo;
-                newAddAcc.PhoneInfo = myAddAcc.PhoneInfo;
-                newAddAcc.LoggedUserId = value1;
+                if(myAddAcc != null)
+                {
+                    AdditionAccountDetail newAddAcc = new AdditionAccountDetail();
+                    newAddAcc.WorkInfo1 = myAddAcc.WorkInfo1;
+                    newAddAcc.WorkInfo2 = myAddAcc.WorkInfo2;
+                    newAddAcc.WorkInfo3 = myAddAcc.WorkInfo3;
+                    newAddAcc.SchoolInfo = myAddAcc.SchoolInfo;
+                    newAddAcc.CollegeInfo = myAddAcc.CollegeInfo;
+                    newAddAcc.PlaceInfo = myAddAcc.PlaceInfo;
+                    newAddAcc.PhoneInfo = myAddAcc.PhoneInfo;
+                    newAddAcc.LoggedUserId = myAddAcc.LoggedUserId;
 
-                _context.additionAccountDetails.Remove(myAddAcc);
-                _context.additionAccountDetails.Add(newAddAcc);
+                    _context.additionAccountDetails.Remove(myAddAcc);
+                    _context.additionAccountDetails.Add(newAddAcc);
+                }
 
-                _context.Comments
-                    .Where(x => x.CommentedBy == CurrentUserId)
-                    .ToList()
-                    .ForEach(a => a.CommentedBy = value1);
+                var posts = await _context.Posts
+                            .Where(x => x.UserId == CurrentUserId)
+                            .ToListAsync();
 
-                _context.FriendRequests
-                    .Where(x => x.FromRequest == CurrentUserId)
-                    .ToList()
-                    .ForEach(a => a.FromRequest = value1);
-
-                _context.FriendRequests
-                    .Where(x => x.ToRequest == CurrentUserId)
-                    .ToList()
-                    .ForEach(a => a.ToRequest = value1);
-
-                _context.Friends
-                    .Where(x => x.FromRequest == CurrentUserId)
-                    .ToList()
-                    .ForEach(a => a.FromRequest = value1);
-
-                _context.Friends
-                    .Where(x => x.ToRequest == CurrentUserId)
-                    .ToList()
-                    .ForEach(a => a.ToRequest = value1);
-
-                _context.Likes
-                    .Where(x => x.LikedBy == CurrentUserId)
-                    .ToList()
-                    .ForEach(a => a.LikedBy = value1);
-
-                _context.Posts
-                    .Where(x => x.UserId == CurrentUserId)
-                    .ToList()
-                    .ForEach(a => a.UserId = value1);
+                if (posts != null && posts.Count > 0)
+                    posts.ForEach(a => a.Email = value1);
             }
 
             await _context.SaveChangesAsync();
+
+            _memoryCache.Remove("ProfileDetails_" + CurrentUserId);
 
             return new EmptyResult();
         }

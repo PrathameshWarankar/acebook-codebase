@@ -146,7 +146,8 @@ function loadAllFriends() {
         method: 'Post',
         data: value
     }).then(function (data) {
-        var result = '<div class="frndCountDiv"><span class="frndCount">' + data.length + " friends</span></div><br/>";
+        var frndCount = (data.length == 1) ? "1 friend" : data.length + " friends";
+        var result = '<div class="frndCountDiv"><span class="frndCount">' + frndCount + '</span></div > <br />';
         if (!data || !data.length) {
             document.getElementsByClassName("FriendsMenuFriendListDiv")[0].innerHTML = result;
             return;
