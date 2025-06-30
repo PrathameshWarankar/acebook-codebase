@@ -7,6 +7,10 @@
 <head>
     <link rel="stylesheet" type="text/css" href="~/css/CreateAccount.css" />
     <script type="text/javascript" src="~/js/CreateaAccount.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.3/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
     <title>AceBook - Create Account</title>
 </head>
 
@@ -30,9 +34,11 @@
             </div>
             <div class="col-md-5" id="emailDiv">
                 <input asp-for="Email" class="form-control" type="email" id="email" placeholder="Email address" onclick="CheckBlank()" required />
+                <span asp-validation-for="Email" class="invalid-input" />
             </div>
             <div class="col-md-5" id="passwordDiv">
                 <input asp-for="Password" class="form-control" type="password" id="pass" placeholder="Password" onclick="CheckBlank()" required />
+                <span asp-validation-for="Password" class="invalid-input" />
             </div>
             <div id="dobHeaderDiv">
                 <h3>Date of birth</h3>

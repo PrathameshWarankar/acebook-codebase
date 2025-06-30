@@ -4,15 +4,24 @@ function CheckPassword1(val) {
     if (document.getElementsByClassName("rightSettingPassword3Edit")[0].value == "" || document.getElementsByClassName("rightSettingPassword2Edit")[0].value == "") {
         document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].textContent = "";
         document.getElementsByClassName("rightSettingPasswordSaveBtn")[0].style.cursor = "no-drop"
+    } 
+    else if (document.getElementsByClassName("rightSettingPassword3Edit")[0].value.match(/^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d])[A-Za-z\d\S]{6,}$/) == null)
+    {
+        document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].textContent = "Password must be at least 6 characters long and include at least one letter, one number, and one special character";
+        document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].style.color = "red";
+        document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].style.fontSize = "0.8em";
+        document.getElementsByClassName("rightSettingPasswordSaveBtn")[0].style.cursor = "no-drop"
     }
     else if (document.getElementsByClassName("rightSettingPassword3Edit")[0].value != val) {
         document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].textContent = "Passwords does not match";
         document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].style.color = "red";
+        document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].style.fontSize = "0.8em";
         document.getElementsByClassName("rightSettingPasswordSaveBtn")[0].style.cursor = "no-drop"
     }
     else if (document.getElementsByClassName("rightSettingPassword3Edit")[0].value == val) {
         document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].textContent = "Passwords match";
         document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].style.color = "green";
+        document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].style.fontSize = "0.8em";
         document.getElementsByClassName("rightSettingPasswordSaveBtn")[0].style.cursor = "pointer"
     }
 }
@@ -23,14 +32,22 @@ function CheckPassword2(val) {
         document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].textContent = "";
         document.getElementsByClassName("rightSettingPasswordSaveBtn")[0].style.cursor = "no-drop"
     }
+    else if (document.getElementsByClassName("rightSettingPassword2Edit")[0].value.match(/^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d])[A-Za-z\d\S]{6,}$/) == null) {
+        document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].textContent = "Password must be at least 6 characters long and include at least one letter, one number, and one special character";
+        document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].style.color = "red";
+        document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].style.fontSize = "0.8em";
+        document.getElementsByClassName("rightSettingPasswordSaveBtn")[0].style.cursor = "no-drop"
+    }
     else if (document.getElementsByClassName("rightSettingPassword2Edit")[0].value != val) {
         document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].textContent = "Passwords does not match";
         document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].style.color = "red";
+        document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].style.fontSize = "0.8em";
         document.getElementsByClassName("rightSettingPasswordSaveBtn")[0].style.cursor = "no-drop"
     }
     else if (document.getElementsByClassName("rightSettingPassword2Edit")[0].value == val) {
         document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].textContent = "Passwords match";
         document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].style.color = "green";
+        document.getElementsByClassName("rightSettingPasswordErrorDiv")[0].style.fontSize = "0.8em";
         document.getElementsByClassName("rightSettingPasswordSaveBtn")[0].style.cursor = "pointer"
     }
 }

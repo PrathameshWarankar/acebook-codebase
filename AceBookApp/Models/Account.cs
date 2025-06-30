@@ -22,6 +22,9 @@ namespace AceBookApp.Models
         public string Email { get; set; }
 
         [Required]
+        [DataType(DataType.Password)]
+        [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d])[A-Za-z\d\S]{6,}$",
+        ErrorMessage = "Password must be at least 6 characters long and include at least one letter, one number, and one special character.")]
         public string Password { get; set; }
 
         [Required]
