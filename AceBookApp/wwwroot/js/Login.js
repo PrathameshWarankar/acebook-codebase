@@ -34,4 +34,8 @@ function CheckField() {
     else {
         document.getElementById('password').style.border = "1px solid red"
     }
+
+    if (email.length != 0 && password.length != 0) {
+        setTimeout(function () { alert("This is taking longer than expected. Please wait...") }, 15000)
+    }
 }
