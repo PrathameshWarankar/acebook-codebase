@@ -16,14 +16,16 @@ namespace AceBookApp.Controllers
         private readonly AppDbContext _context;
         private readonly IHostEnvironment _host;
         private static IMemoryCache _memoryCache;
+        private readonly IConfiguration _configuration;
         protected string CurrentUserId => HomeController.loggedUser.UserId.ToString();
 
         //initializes AppDbContext
-        public ProfileController(AppDbContext context, IHostEnvironment host, IMemoryCache memoryCache)
+        public ProfileController(AppDbContext context, IHostEnvironment host, IMemoryCache memoryCache, IConfiguration configuration)
         {
             _context = context;
             _host = host;
             _memoryCache = memoryCache;
+            _configuration = configuration;
         }
 
         public static FriendRequest frData = new FriendRequest();
@@ -418,6 +420,8 @@ namespace AceBookApp.Controllers
 
             await _context.SaveChangesAsync();
 
+            _memoryCache.Remove("ProfileDetails_" + CurrentUserId);
+
             return RedirectToAction("ProfileData", "Profile", new { userId = CurrentUserId });
         }
 
@@ -440,6 +444,8 @@ namespace AceBookApp.Controllers
 
             await _context.SaveChangesAsync();
 
+            _memoryCache.Remove("ProfileDetails_" + CurrentUserId);
+
             return RedirectToAction("ProfileData", "Profile", new { userId = CurrentUserId });
         }
 
@@ -459,7 +465,7 @@ namespace AceBookApp.Controllers
                     try
                     {
                         var blobServiceClient = new BlobServiceClient(
-                                                new Uri("https://acebookstorage01.blob.core.windows.net"),
+                                                new Uri("https://" + _configuration["BlobStorageName"] + ".blob.core.windows.net"),
                                                 new DefaultAzureCredential());
 
                         BlobContainerClient? containerClient = blobServiceClient.GetBlobContainerClient(CurrentUserId.Replace("@", "").Replace(".", "") + "-profile-images");

@@ -27,13 +27,15 @@ namespace AceBookApp.Controllers
         public static Post postData = new Post();
         public static LoggedUser loggedUser = new LoggedUser();
         private static IMemoryCache _memoryCache;
+        private readonly IConfiguration _configuration;
 
         //initializes AppDbContext
-        public HomeController(AppDbContext context, IHostEnvironment host, IMemoryCache memoryCache)
+        public HomeController(AppDbContext context, IHostEnvironment host, IMemoryCache memoryCache, IConfiguration configuration)
         {
             _context = context;
             _host = host;
             _memoryCache = memoryCache;
+            _configuration = configuration;
         }
 
         //returns view of create account page
@@ -75,12 +77,12 @@ namespace AceBookApp.Controllers
                 acc.UserId = BitConverter.ToString(SHA256.HashData(Encoding.UTF8.GetBytes(acc.Email.Trim().ToLower()))).Replace("-", "").ToLower().Substring(0, 16);
 
                 if (acc.ProfileImagePath == null && acc.Gender == "Male")
-                    acc.ProfileImagePath = "https://acebookstorage01.blob.core.windows.net/default-profile-photo/maleProfilePhotoDefault.png";
+                    acc.ProfileImagePath = "https://" + _configuration["BlobStorageName"] + ".blob.core.windows.net/default-profile-photo/maleProfilePhotoDefault.png";
                 else if (acc.ProfileImagePath == null && acc.Gender == "Female")
-                    acc.ProfileImagePath = "https://acebookstorage01.blob.core.windows.net/default-profile-photo/femaleProfilePhotoDefault.png";
+                    acc.ProfileImagePath = "https://" + _configuration["BlobStorageName"] + ".blob.core.windows.net/default-profile-photo/femaleProfilePhotoDefault.png";
 
                 if (acc.CoverImagePath == null)
-                    acc.CoverImagePath = "https://acebookstorage01.blob.core.windows.net/default-profile-photo/coverPhotoDefault.jpg";
+                    acc.CoverImagePath = "https://" + _configuration["BlobStorageName"] + ".blob.core.windows.net/default-profile-photo/coverPhotoDefault.png";
 
                 acc.Status = "Offline";
 
@@ -179,7 +181,7 @@ namespace AceBookApp.Controllers
 
         public static string SasTokenGenerator(string containerName, string blobName)
         {
-            var storageAccountName = "acebookstorage01";
+            var storageAccountName = "acebookstorage";
             var blobEndpoint = $"https://{storageAccountName}.blob.core.windows.net";
 
             if (_memoryCache.TryGetValue(containerName + "/" + blobName, out string cachedValue))

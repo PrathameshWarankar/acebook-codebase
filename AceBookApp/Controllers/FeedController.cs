@@ -13,6 +13,7 @@ namespace AceBookApp.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IHostEnvironment _host;
+        private readonly IConfiguration _configuration;
 
         public static FriendRequest frData = new FriendRequest();
         static string fullname;
@@ -20,10 +21,11 @@ namespace AceBookApp.Controllers
         protected string CurrentUserId => HomeController.loggedUser.UserId.ToString();
 
         //initializes AppDbContext
-        public FeedController(AppDbContext context, IHostEnvironment host)
+        public FeedController(AppDbContext context, IHostEnvironment host, IConfiguration configuration)
         {
             _context = context;
             _host = host;
+            _configuration = configuration;
         }
 
         //loads user's feed
@@ -149,7 +151,7 @@ namespace AceBookApp.Controllers
                     try
                     {
                         var blobServiceClient = new BlobServiceClient(
-                                                new Uri("https://acebookstorage01.blob.core.windows.net"),
+                                                new Uri("https://" + _configuration["BlobStorageName"] + ".blob.core.windows.net"),
                                                 new DefaultAzureCredential());
 
                         BlobContainerClient? containerClient = blobServiceClient.GetBlobContainerClient(CurrentUserId + "-posts");
