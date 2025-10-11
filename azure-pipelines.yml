@@ -30,7 +30,7 @@ steps:
   inputs:
     command: 'publish'
     projects: '**/*.csproj'
-    arguments: '--configuration $(buildConfiguration) -r win-x86 --self-contained true --output $(Build.ArtifactStagingDirectory)'
+    arguments: '--configuration $(buildConfiguration) -r win-x86 --self-contained false --output $(Build.ArtifactStagingDirectory)'
     zipAfterPublish: true
 
 - task: PublishBuildArtifacts@1
