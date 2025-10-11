@@ -32,6 +32,13 @@ steps:
     arguments: '--configuration Release -r win-x86 --self-contained false'
     zipAfterPublish: true
 
+- task: CopyFiles@2
+  displayName: 'Copy publish folder to artifact staging'
+  inputs:
+    SourceFolder: '$(Build.SourcesDirectory)/AceBookApp/bin/Release/net8.0/win-x86/publish'
+    Contents: '**/*'
+    TargetFolder: '$(Build.ArtifactStagingDirectory)'
+
 - task: PublishBuildArtifacts@1
   inputs:
     PathtoPublish: '$(Build.ArtifactStagingDirectory)'
