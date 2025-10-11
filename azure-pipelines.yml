@@ -26,10 +26,11 @@ steps:
     arguments: '--configuration $(buildConfiguration)'
 
 - task: DotNetCoreCLI@2
+  displayName: 'Publish .NET App (32-bit)'
   inputs:
-    command: publish
-    publishWebProjects: true
-    arguments: '--configuration Release --runtime win-x86 --output $(Build.ArtifactStagingDirectory)'
+    command: 'publish'
+    projects: '**/*.csproj'
+    arguments: '--configuration $(buildConfiguration) -r win-x86 --self-contained true --output $(Build.ArtifactStagingDirectory)'
     zipAfterPublish: true
 
 - task: PublishBuildArtifacts@1
