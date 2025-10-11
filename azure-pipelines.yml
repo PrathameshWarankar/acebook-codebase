@@ -39,7 +39,7 @@ steps:
 
 - task: AzureWebApp@1
   inputs:
-    azureSubscription: 'devops-to-azure'  
+    azureSubscription: 'acebook-service-connection'  
     appName: 'acebook'    
     appType: 'webApp' 
     package: '$(Build.ArtifactStagingDirectory)/**/*.zip'
