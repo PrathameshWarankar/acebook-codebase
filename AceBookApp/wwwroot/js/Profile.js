@@ -963,8 +963,8 @@ $(document).ready(function () {
                         success: function (data1) {
                             postDiv.querySelector(".myPostImg").src = data1.profileImagePath;
                             postDiv.querySelector(".myPostName").textContent = data1.firstName + " " + data1.surname;
-                            let date1 = moment();
-                            let date2 = moment(post.date);
+                            let date1 = moment.utc();
+                            let date2 = moment.utc(post.date);
                             if (date1.diff(date2, 'hours') == 0) {
                                 postDiv.querySelector(".myPostDate").textContent = date1.diff(date2, 'minutes') + "m";
                             } else if (date1.diff(date2, 'hours') > 24) {
