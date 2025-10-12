@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace AceBookApp.Controllers
 {
@@ -18,7 +19,7 @@ namespace AceBookApp.Controllers
         public static FriendRequest frData = new FriendRequest();
         static string fullname;
         static string profileImage;
-        protected string CurrentUserId => HomeController.loggedUser.UserId.ToString();
+        protected string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         //initializes AppDbContext
         public FeedController(AppDbContext context, IHostEnvironment host, IConfiguration configuration)
@@ -113,7 +114,7 @@ namespace AceBookApp.Controllers
                 post.UserId = CurrentUserId;
                 post.Email = User.Identity?.Name;
                 Random r = new Random();
-                post.PostId = HomeController.loggedUser.UserId + r.Next();
+                post.PostId = User.FindFirstValue(ClaimTypes.NameIdentifier) + r.Next();
                 post.Caption = p.Caption;
                 post.Likes = 0;
                 post.Imagepath = result.message;

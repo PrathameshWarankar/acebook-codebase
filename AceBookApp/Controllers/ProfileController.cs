@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using System.Security.Claims;
 
 namespace AceBookApp.Controllers
 {
@@ -17,7 +18,7 @@ namespace AceBookApp.Controllers
         private readonly IHostEnvironment _host;
         private static IMemoryCache _memoryCache;
         private readonly IConfiguration _configuration;
-        protected string CurrentUserId => HomeController.loggedUser.UserId.ToString();
+        protected string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         //initializes AppDbContext
         public ProfileController(AppDbContext context, IHostEnvironment host, IMemoryCache memoryCache, IConfiguration configuration)

@@ -25,7 +25,6 @@ namespace AceBookApp.Controllers
         private readonly AppDbContext _context;
         private readonly IHostEnvironment _host;
         public static Post postData = new Post();
-        public static LoggedUser loggedUser = new LoggedUser();
         private static IMemoryCache _memoryCache;
         private readonly IConfiguration _configuration;
 
@@ -145,8 +144,6 @@ namespace AceBookApp.Controllers
                                     new Claim(ClaimTypes.NameIdentifier, loggedAccount.UserId),
                                 };
 
-                    loggedUser.UserId = loggedAccount.UserId;
-
                     var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
                     await HttpContext.SignInAsync(
@@ -156,7 +153,6 @@ namespace AceBookApp.Controllers
                             {
                                 IsPersistent = false
                             });
-
 
                     return RedirectToAction("FeedData", "Feed");
                 }
