@@ -839,7 +839,7 @@ $(document).ready(function () {
                             if (selector === ".aboutSectionRightFriendsListDiv") {
                                 result += '<div class="frndAcc" id="' + data1.userId + '" onclick="window.location.href=\'/Profile/ProfileData/' + userId + '\'"><div class="frndAccImgDiv"><img class="frndAccImg" src="' + data1.profileImagePath + '"/></div><div class="frndAccNameDiv"><span class="frndAccName">' + data1.firstName + ' ' + data1.surname + '</span></div></div>';
                             } else {
-                                result += '<div class="frndAccPost" id="' + data1.userId + '" onclick="window.location.href=\'/Profile/ProfileData/=' + userId + '\'"><div class="frndAccPostImgDiv"><img class="frndAccPostImg" src="' + data1.profileImagePath + '"/></div><div class="frndAccPostNameDiv"><span class="frndAccPostName">' + data1.firstName + ' ' + data1.surname + '</span></div></div>';
+                                result += '<div class="frndAccPost" id="' + data1.userId + '" onclick="window.location.href=\'/Profile/ProfileData/' + userId + '\'"><div class="frndAccPostImgDiv"><img class="frndAccPostImg" src="' + data1.profileImagePath + '"/></div><div class="frndAccPostNameDiv"><span class="frndAccPostName">' + data1.firstName + ' ' + data1.surname + '</span></div></div>';
                             }
                         },
                         error: function (xhr, status, error) {
