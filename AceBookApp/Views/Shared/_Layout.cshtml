@@ -20,8 +20,16 @@
             <div id="result"></div>
         </div>
 
+        @{
+            var isFeedDataPage =
+            ViewContext.RouteData.Values["controller"]?.ToString() == "Feed" &&
+            ViewContext.RouteData.Values["action"]?.ToString() == "FeedData";
+            var homeIconSrc = isFeedDataPage ? Url.Content("~/images/HomeIcon.png") : Url.Content("~/images/HomeIconUnselected.png");
+        }
         <div id="homeIconDiv">
-            <a href="@Url.Action("FeedData", "Feed")"><img class="homeIcon" src="~/images/homeicon.png" /></a>
+            <a href="@Url.Action("FeedData", "Feed")">
+                <img class="homeIcon" src="@homeIconSrc" />
+            </a>
         </div>
 
         <div class="searchBarRightIcons">
