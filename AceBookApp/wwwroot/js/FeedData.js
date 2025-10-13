@@ -21,13 +21,16 @@ function CheckCreatePostInput() {
     var files = fileInput ? fileInput.files : [];
     var submitButton = document.getElementById("actualUploadbtn");
     var form = document.getElementById("createPostForm");
+    var caption = document.getElementById("caption");
 
     if (!submitButton || !form) return;
 
-    if (files.length === 0) {
+    if (files.length === 0 || caption.value.trim() == "") {
         submitButton.style.cursor = "not-allowed";
+        submitButton.disabled = true;
         form.addEventListener("submit", handleFormSubmit, { once: true });
     } else {
+        submitButton.disabled = false;
         submitButton.style.cursor = "pointer";
         form.removeEventListener("submit", handleFormSubmit);
     }
@@ -224,35 +227,21 @@ $(document).ready(function () {
         });
     }
 
-    // Populate likes section
-    //$.ajax({
-    //    url: 'https://' + location.host + '/Profile/GetPostsLikedByMe',
-    //    method: 'POST',
-    //    data: {},
-    //    success: function (data) {
-    //        for (var i = 0; i < data.length; i++) {
-    //            var op = data[i];
-    //            var likedByMe = document.getElementById(op);
-    //            if (!likedByMe) continue;
-    //            var likeBtnImg = likedByMe.getElementsByClassName("likeBtnImg")[0];
-    //            var likeCountElem = likedByMe.getElementsByClassName("likeCount")[0];
-    //            if (likeBtnImg) likeBtnImg.src = "https://" + location.host + "/images/likedbutton.png";
-    //            if (likeCountElem) {
-    //                var count = likeCountElem.textContent.split(" ")[0];
-    //                if (count == "1") {
-    //                    likeCountElem.textContent = "You";
-    //                } else if (count == "2") {
-    //                    likeCountElem.textContent = "You and 1 other";
-    //                } else {
-    //                    likeCountElem.textContent = "You and " + (parseInt(count) - 1) + " others";
-    //                }
-    //            }
-    //        }
-    //    },
-    //    error: function (xhr, status, error) {
-    //        showError(error);
-    //    }
-    //});
+    let isPosting = false;
+
+    $('#createPostInput').on('keydown', function (e) {
+        if (e.key === 'Enter' && $(this).val().trim() !== '') {
+            if (isPosting) return; // Prevent multiple submissions
+
+            isPosting = true;
+            e.preventDefault();
+
+            $('#caption').val($(this).val());
+            $('#createPostForm').submit();
+            // Reset flag after a short delay or on page reload
+            setTimeout(() => { isPosting = false; }, 2000);
+        }
+    });
 
     // Like button click handler
     $(document).on("click", ".likeDiv", function () {

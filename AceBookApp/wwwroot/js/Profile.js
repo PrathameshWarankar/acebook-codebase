@@ -871,10 +871,12 @@ $(document).ready(function () {
                 let result = '';
                 let len = limit ? Math.min(data.length, limit) : data.length;
                 for (let i = 0; i < len; i++) {
-                    if (selector === ".aboutSectionRightPhotosListDiv") {
-                        result += '<div class="ImgDiv"><img class="myPhotos" src="' + data[i].imagepath + '"/></div>';
-                    } else {
-                        result += '<div class="ImgDiv"><img class="myPhotosPost" src="' + data[i].imagepath + '"/></div>';
+                    if (data[i].imagepath != null && data[i].imagepath.trim() != "") {
+                        if (selector === ".aboutSectionRightPhotosListDiv") {
+                            result += '<div class="ImgDiv"><img class="myPhotos" src="' + data[i].imagepath + '"/></div>';
+                        } else {
+                            result += '<div class="ImgDiv"><img class="myPhotosPost" src="' + data[i].imagepath + '"/></div>';
+                        }
                     }
                 }
                 $(selector).html(result);
@@ -927,11 +929,21 @@ $(document).ready(function () {
                 const postDiv = document.createElement("div");
                 postDiv.id = data[i].postId;
                 let postResult = `<div class="myPost"><div class="myPostDetails"><div class="myPostImgDiv"><img class="myPostImg"/></div><div class="myPostNameDiv"><span class="myPostName"></span></div><div class="myPostDateDiv"><text class="myPostDate"></text></div><div class="myPostCaptionDiv"><span class="myPostCaption"></span></div></div><div class="myPost"><img class="myActualPost"/></div><div class="myLikedNamesParent"><div class="myLikedNames" runat="server" style="display: none;"></div></div><div class="myLikeCommentCount"></div><div class="myLikeComment"><div class="myLikeDiv"><img class="myLikeBtnImg"/><span class="myLike">Like</span></div><div class="myCommentDiv"><img class="myCommentBtnImg"/><span class="myComment">Comment</span></div></div><div class="myCommentSection" style="display: none;"><div class="myAddCommentDiv"><img class="myCommentProfileImg"/><input class="myAddComment" placeholder="Write a comment..." /></div><div class="myCommentsList"></div></div></div>`;
+
+                if (data[i].imagepath == null || data[i].imagepath.trim() == "") {
+                    postResult = `<div class="myPost"><div class="myPostDetails"><div class="myPostImgDiv"><img class="myPostImg"/></div><div class="myPostNameDiv"><span class="myPostName"></span></div><div class="myPostDateDiv"><text class="myPostDate"></text></div><div class="myPostCaptionDiv"><span class="myPostCaption"></span></div></div><div class="myPost"></div><div class="myLikedNamesParent"><div class="myLikedNames" runat="server" style="display: none;"></div></div><div class="myLikeCommentCount"></div><div class="myLikeComment"><div class="myLikeDiv"><img class="myLikeBtnImg"/><span class="myLike">Like</span></div><div class="myCommentDiv"><img class="myCommentBtnImg"/><span class="myComment">Comment</span></div></div><div class="myCommentSection" style="display: none;"><div class="myAddCommentDiv"><img class="myCommentProfileImg"/><input class="myAddComment" placeholder="Write a comment..." /></div><div class="myCommentsList"></div></div></div>`;
+                }
+
+                console.log(data[i].imagepath);
+
                 postDiv.innerHTML = postResult;
                 $(".postOptionRightDiv")[0].appendChild(postDiv);
 
                 postDiv.querySelector(".myPostCaption").textContent = data[i].caption;
-                postDiv.querySelector(".myActualPost").src = data[i].imagepath;
+
+                if (data[i].imagepath != null && data[i].imagepath.trim() != "") {
+                    postDiv.querySelector(".myActualPost").src = data[i].imagepath;
+                } 
                 postDiv.querySelector(".myLikeBtnImg").src = `${baseUrl}/images/likebutton.png`;
                 postDiv.querySelector(".myCommentBtnImg").src = `${baseUrl}/images/commentbutton.png`;
 

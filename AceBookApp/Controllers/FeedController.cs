@@ -58,7 +58,9 @@ namespace AceBookApp.Controllers
                 feedPostProfileUrl.Add(HomeController.SasTokenGenerator(feedPostProfileUrlSplit[3], feedPostProfileUrlSplit[4]));
 
                 var postImageSplit = post.Imagepath.Split("/");
-                post.Imagepath = HomeController.SasTokenGenerator(postImageSplit[3], postImageSplit[4]);
+                
+                if (!string.IsNullOrEmpty(post.Imagepath))
+                    post.Imagepath = HomeController.SasTokenGenerator(postImageSplit[3], postImageSplit[4]);
             }
 
             //get list of posts already liked by logged user
@@ -190,12 +192,7 @@ namespace AceBookApp.Controllers
                         message = "File type not supported. Please upload an image."
                     };
             }
-            else
-                return new Result
-                {
-                    isError = true,
-                    message = "File not found. Please upload an image."
-                };
+
 
             return new Result
             {

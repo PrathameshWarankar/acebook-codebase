@@ -110,10 +110,13 @@
                             </div>
                         </div>
 
-                        <div class="feedPost">
-                            <img class="post" alt="post image" src="@Url.Content(p)" />
-                        </div>
-
+                        @if (!string.IsNullOrEmpty(p))
+                        {
+                            <div class="feedPost">
+                                <img class="post" alt="post image" src="@Url.Content(p)" />
+                            </div>
+                        }
+                        
                         <div class="likedNamesParent">
                             <div class="likedNames" runat="server" style="display: none;"></div>
                         </div>
@@ -195,7 +198,7 @@
                         <span>@ViewBag.Fullname</span>
                     </div>
                     <div class="col-md-5">
-                        <input id="caption" asp-for="Caption" class="form-control" placeholder="What's on your mind, @ViewBag.Firstname?" required />
+                        <input id="caption" asp-for="Caption" class="form-control" placeholder="What's on your mind, @ViewBag.Firstname?"/>
                     </div>
                     <div id="inputArea">
                         <div id="inputAreaSpan">
@@ -204,10 +207,10 @@
                                 Add Photos
                             </span>
                         </div>
-                        <input type="file" name="imgfile" id="fileInput" hidden />
+                        <input type="file" name="imgfile" id="fileInput" hidden/>
                     </div>
                     <div id="uploadbtn" col-md-5">
-                        <input type="submit" id="actualUploadbtn" value="Upload" onmouseover="CheckCreatePostInput()" />
+                        <input type="submit" id="actualUploadbtn" value="Upload" onmouseover="CheckCreatePostInput()"/>
                     </div>
                 </form>
             </div>

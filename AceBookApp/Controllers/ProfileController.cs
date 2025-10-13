@@ -387,7 +387,11 @@ namespace AceBookApp.Controllers
                                     where post.UserId == userId
                                     select post).ToListAsync();
 
-            postsQuery.ForEach(post => post.Imagepath = HomeController.SasTokenGenerator(post.Imagepath.Split("/")[3], post.Imagepath.Split("/")[4]));
+            postsQuery.ForEach(post =>
+            {
+                if (!string.IsNullOrEmpty(post.Imagepath))
+                    post.Imagepath = HomeController.SasTokenGenerator(post.Imagepath.Split("/")[3], post.Imagepath.Split("/")[4]);
+            });
 
             return Json(postsQuery);
         }
